@@ -19,8 +19,8 @@
 
 3.8.1 发布前可使用本版源码安装。
 
-使用 Python 3.15 或更新版本，从 [PyPI 安装 graspkit-atomic](https://pypi.org/project/graspkit-atomic/)。
-分发包名为 `graspkit-atomic`，Python 导入名为 `graspkit` 和 `graspkit_plot`。
+使用 Python 3.15 或更新版本，从 [PyPI 安装 relatom-kit](https://pypi.org/project/relatom-kit/)。
+分发包名为 `relatom-kit`，Python 导入名为 `graspkit` 和 `graspkit_plot`。
 
 ### 使用 uv 管理项目
 
@@ -29,14 +29,14 @@
 ```fish
 uv init --python 3.15 atomic-analysis
 cd atomic-analysis
-uv add graspkit-atomic
+uv add relatom-kit
 uv run python -c "import graspkit; print(graspkit.__version__)"
 ```
 
-已有 uv 项目使用 Python 3.15 或更新版本时，直接在其目录运行 `uv add graspkit-atomic`。
+已有 uv 项目使用 Python 3.15 或更新版本时，直接在其目录运行 `uv add relatom-kit`。
 该命令会将依赖写入 `pyproject.toml`，更新 `uv.lock`，并安装到项目的 `.venv` 中。
 运行自己的分析脚本时使用 `uv run python analysis.py`，无需手动激活环境。
-3.8.1 在包索引可用后，可用 `uv add "graspkit-atomic==3.8.1"` 固定版本。
+3.8.1 在包索引可用后，可用 `uv add "relatom-kit==3.8.1"` 固定版本。
 
 也可以手动将依赖加入已有的 `pyproject.toml`：
 
@@ -46,7 +46,7 @@ name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "graspkit-atomic==3.8.1",
+    "relatom-kit==3.8.1",
 ]
 ```
 
@@ -58,7 +58,7 @@ dependencies = [
 安装到已有的 Python 环境：
 
 ```fish
-python -m pip install graspkit-atomic
+python -m pip install relatom-kit
 ```
 
 两种方式提供相同的 Python API，均包含绘图功能。如果项目同时使用 rCSFs，

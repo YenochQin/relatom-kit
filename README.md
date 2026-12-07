@@ -24,8 +24,8 @@ and the [CSF processing primitives](docs/csf-selection-primitives.md).
 
 Use this source checkout for 3.8.1 until the package is published.
 
-Install [graspkit-atomic from PyPI](https://pypi.org/project/graspkit-atomic/)
-with Python 3.15 or newer. The distribution name is `graspkit-atomic`;
+Install [relatom-kit from PyPI](https://pypi.org/project/relatom-kit/)
+with Python 3.15 or newer. The distribution name is `relatom-kit`;
 its Python import packages are `graspkit` and `graspkit_plot`.
 
 ### With uv
@@ -36,15 +36,15 @@ environment and dependencies of your own analysis project. For a new project:
 ```fish
 uv init --python 3.15 atomic-analysis
 cd atomic-analysis
-uv add graspkit-atomic
+uv add relatom-kit
 uv run python -c "import graspkit; print(graspkit.__version__)"
 ```
 
-For an existing uv project using Python 3.15 or newer, run `uv add graspkit-atomic`
+For an existing uv project using Python 3.15 or newer, run `uv add relatom-kit`
 in its directory. This records the dependency in `pyproject.toml`, updates
 `uv.lock`, and installs it in the project's `.venv`. Use `uv run python analysis.py`
 to run your own analysis script; manual environment activation is not required.
-After 3.8.1 is available on the package index, pin it with `uv add "graspkit-atomic==3.8.1"`.
+After 3.8.1 is available on the package index, pin it with `uv add "relatom-kit==3.8.1"`.
 
 You can also add the dependency to an existing `pyproject.toml` manually:
 
@@ -54,7 +54,7 @@ name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "graspkit-atomic==3.8.1",
+    "relatom-kit==3.8.1",
 ]
 ```
 
@@ -67,7 +67,7 @@ your analysis code to record the dependency choices.
 To install into an existing Python environment:
 
 ```fish
-python -m pip install graspkit-atomic
+python -m pip install relatom-kit
 ```
 
 Both methods provide the same Python API, including plotting. If your project

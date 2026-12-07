@@ -34,7 +34,7 @@ TAG = f"v{VERSION}"
 def distributions() -> dict[str, bytes]:
     prefix = f"{release.PACKAGE.replace('-', '_')}-{VERSION}"
     metadata = f"Name: {release.PACKAGE}\nVersion: {VERSION}\n".encode()
-    tags = (["py3-none-any"] if release.PACKAGE == "graspkit-atomic" else [
+    tags = (["py3-none-any"] if release.PACKAGE == "relatom-kit" else [
         "cp314-cp314-manylinux_2_28_x86_64", "cp314-cp314-win_amd64",
         "cp314-cp314-macosx_11_0_arm64",
     ])
@@ -122,7 +122,7 @@ class GitHubReleaseTests(unittest.TestCase):
             result = {"object": {"type": "commit", "sha": SHA}}
         elif endpoint.startswith("contents/"):
             version = "2.0.0" if self.bad_source_version else VERSION
-            source = (f'__version__ = "{version}"' if release.PACKAGE == "graspkit-atomic" else f'[package]\nversion = "{version}"')
+            source = (f'__version__ = "{version}"' if release.PACKAGE == "relatom-kit" else f'[package]\nversion = "{version}"')
             result = {"content": base64.b64encode(source.encode()).decode()}
         else:
             raise AssertionError(f"Unexpected endpoint: {endpoint}")

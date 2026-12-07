@@ -51,7 +51,7 @@ jobs:
           expected = runpy.run_path("src/graspkit/version.py")["__version__"]
           if os.environ["RELEASE_VERSION"] != expected:
               raise SystemExit(f"Requested version must match the source version: {expected}")
-          print(f"Preparing graspkit-atomic {expected} from {os.environ['GITHUB_SHA']}")
+          print(f"Preparing relatom-kit {expected} from {os.environ['GITHUB_SHA']}")
           PYTHON
       - name: Check GitHub Release publishing behavior offline
         run: python -B tests/test_github_release.py
@@ -70,7 +70,7 @@ jobs:
           python-version: "3.15"
       - uses: actions/download-artifact@v7
         with:
-          pattern: graspkit-atomic-*
+          pattern: relatom-kit-*
           path: artifacts
           merge-multiple: false
       - name: Install validation tools
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/project/graspkit-atomic/
+      url: https://pypi.org/project/relatom-kit/
     permissions:
       contents: read
       id-token: write

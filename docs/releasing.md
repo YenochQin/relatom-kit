@@ -1,4 +1,4 @@
-# Preparing a graspkit-atomic release
+# Preparing a relatom-kit release
 
 The prepared version is **3.8.1**. Its single source is
 `src/graspkit/version.py`; Hatchling reads it through `dynamic = ["version"]`.
@@ -79,11 +79,11 @@ The separate manual publishing workflow is described near the end of this guide.
 
 ## Local build in the paired workspace
 
-Set up or refresh the shared environment from `graspkit-tools/` with
-`uv sync --extra cpu` (`--extra gpu` on a CUDA host). Then, from `graspkit/`:
+Set up or refresh the shared environment from `relatom-workflows/` with
+`uv sync --extra cpu` (`--extra gpu` on a CUDA host). Then, from `relatom-kit/`:
 
 ```fish
-source ../graspkit-tools/.venv/bin/activate.fish
+source ../relatom-workflows/.venv/bin/activate.fish
 python build_package.py --clean
 ```
 
@@ -92,11 +92,11 @@ from that archive, runs `twine check --strict`, checks the file manifest and
 metadata, and runs a wheel smoke test. Build isolation supplies Hatchling.
 It never installs tools into the runtime or copies files to the Tools repo.
 The obsolete `--dev` option is removed; edit the version source deliberately.
-`--clean` removes only matching graspkit-atomic archives from the selected output
+`--clean` removes only matching relatom-kit archives from the selected output
 folder. Unknown files cause an error instead of being deleted.
 
-Output files are `dist/graspkit_atomic-3.8.1.tar.gz` and
-`dist/graspkit_atomic-3.8.1-py3-none-any.whl`. An optional `--outdir PATH` selects an
+Output files are `dist/relatom_kit-3.8.1.tar.gz` and
+`dist/relatom_kit-3.8.1-py3-none-any.whl`. An optional `--outdir PATH` selects an
 empty output folder. The shell/batch wrappers select the shared Tools Python.
 
 Equivalent individual checks:
@@ -152,7 +152,7 @@ with a branch selector. Review all three platform jobs before using the artifact
 ## Before a later publication
 
 1. Review the exact source commit and release changes; rerun the workflow on it.
-2. Confirm PyPI ownership or availability of `graspkit-atomic` and check the
+2. Confirm PyPI ownership or availability of `relatom-kit` and check the
    upload history for the 3.8.1 filenames. PyPI reserves filenames even after
    the files are deleted.
 3. Inspect the actual archives and hashes. Publishing makes their contents
@@ -256,9 +256,9 @@ The workflow filename is still `publish.yml`; changing its display name to
 
    | PyPI field | Value |
    | --- | --- |
-   | PyPI Project Name (pending publisher only) | `graspkit-atomic` |
+   | PyPI Project Name (pending publisher only) | `relatom-kit` |
    | Owner | `YenochQin` |
-   | Repository name | `graspkit` |
+   | Repository name | `relatom-kit` |
    | Workflow name | `publish.yml` |
    | Environment name | `pypi` |
 

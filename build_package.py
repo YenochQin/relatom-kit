@@ -15,13 +15,13 @@ def main() -> None:
     parser.add_argument(
         "--clean",
         action="store_true",
-        help="Remove previous graspkit-atomic archives in outdir",
+        help="Remove previous relatom-kit archives in outdir",
     )
     args = parser.parse_args()
     outdir: Path = args.outdir.resolve()
     outdir.mkdir(parents=True, exist_ok=True)
     if args.clean:
-        for pattern in ("graspkit_atomic-*.whl", "graspkit_atomic-*.tar.gz"):
+        for pattern in ("relatom_kit-*.whl", "relatom_kit-*.tar.gz"):
             for archive in outdir.glob(pattern):
                 archive.unlink()
     if any(outdir.iterdir()):

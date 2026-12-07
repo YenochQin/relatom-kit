@@ -6,7 +6,7 @@ All shell commands shown to the user, including replies, documentation, and copy
 
 ## Ownership and interfaces
 
-`graspkit-atomic` is the stable GRASP processing library. The wheel contains `src/graspkit/` and `src/graspkit_plot/`; tests are under `tests/` and documentation under `docs/`.
+`relatom-kit` is the stable GRASP processing library. The wheel contains `src/graspkit/` and `src/graspkit_plot/`; tests are under `tests/` and documentation under `docs/`.
 
 - Use `data_IO/` for loaders and stable CSF persistence, `CSFs_processor/` for deterministic CSF algorithms, and `grasp_data_extractor/` for ASF, transition, and orbital post-processing.
 - Shared models and environment detection belong in `utils/`; plotting belongs in `graspkit_plot/`.
@@ -16,12 +16,12 @@ All shell commands shown to the user, including replies, documentation, and copy
 
 ## Environment and checks
 
-Use only `../graspkit-tools/.venv` with Python 3.15. Setup and dependency synchronization happen in Tools with the selected `cpu` or `gpu` extra; do not run `uv venv`, `uv sync`, or `uv run` here. Tools normally resolves the released library from PyPI; install this checkout explicitly into that environment when testing source changes.
+Use only `../relatom-workflows/.venv` with Python 3.15. Setup and dependency synchronization happen in Tools with the selected `cpu` or `gpu` extra; do not run `uv venv`, `uv sync`, or `uv run` here. Tools normally resolves the released library from PyPI; install this checkout explicitly into that environment when testing source changes.
 
 From this repository, activate the shared environment before invoking tools:
 
 ```fish
-source ../graspkit-tools/.venv/bin/activate.fish
+source ../relatom-workflows/.venv/bin/activate.fish
 ```
 
 Choose validation for the change:

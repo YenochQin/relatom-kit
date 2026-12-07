@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "graspkit-atomic"
+name = "relatom-kit"
 dynamic = ["version"]
 description = "Stable data I/O, processing, and plotting for GRASP calculations"
 keywords = ["GRASP", "atomic physics", "data processing", "plotting"]
@@ -50,7 +50,7 @@ dev = [
     "twine>=6.2.0",
 ]
 all = [
-    'graspkit-atomic[dev]',
+    'relatom-kit[dev]',
     # Install with: uv sync --all-extras
 ]
 
@@ -98,7 +98,7 @@ select = ["NPY201"]
 quote-style = "double"
 
 [tool.basedpyright]
-venvPath = "../graspkit-tools"
+venvPath = "../relatom-workflows"
 venv = ".venv"
 include = ["src"]
 exclude = ["**/node_modules",
@@ -115,6 +115,6 @@ reportMissingTypeStubs = false
 
 
 [project.urls]
-Homepage = "https://github.com/YenochQin/graspkit"
-Source = "https://github.com/YenochQin/graspkit"
-Issues = "https://github.com/YenochQin/graspkit/issues"
+Homepage = "https://github.com/YenochQin/relatom-kit"
+Source = "https://github.com/YenochQin/relatom-kit"
+Issues = "https://github.com/YenochQin/relatom-kit/issues"

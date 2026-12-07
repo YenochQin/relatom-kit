@@ -20,7 +20,7 @@ from typing import Any
 from urllib.parse import quote
 import zipfile
 
-PACKAGE = "graspkit-atomic"
+PACKAGE = "relatom-kit"
 
 
 def gh(*args: str) -> bytes:
@@ -83,7 +83,7 @@ def validate_run(
 
 
 def source_version(repository: str, sha: str) -> str:
-    filename = "src/graspkit/version.py" if PACKAGE == "graspkit-atomic" else "Cargo.toml"
+    filename = "src/graspkit/version.py" if PACKAGE == "relatom-kit" else "Cargo.toml"
     blob = api(repository, f"contents/{filename}?ref={sha}")
     text = base64.b64decode(blob["content"]).decode()
     if filename.endswith(".toml"):
@@ -125,7 +125,7 @@ def validate_files(files: list[Path], version: str) -> None:
     prefix = f"{PACKAGE.replace('-', '_')}-{version}"
     sources = [path for path in files if path.name == f"{prefix}.tar.gz"]
     wheels = [path for path in files if path.suffix == ".whl"]
-    count = 1 if PACKAGE == "graspkit-atomic" else 3
+    count = 1 if PACKAGE == "relatom-kit" else 3
     require(len(sources) == 1 and len(wheels) == count and len(files) == count + 1, "Incomplete distribution set or mixed versions.")
     platforms = set()
     for path in files:
@@ -144,7 +144,7 @@ def validate_files(files: list[Path], version: str) -> None:
                 raw = archive.extractfile(metadata[0]).read()
         info = BytesParser().parsebytes(raw)
         require(re.sub(r"[-_.]+", "-", info["Name"] or "").lower() == PACKAGE and info["Version"] == version, "Package metadata does not match source/tag.")
-    if PACKAGE == "graspkit-atomic":
+    if PACKAGE == "relatom-kit":
         require(platforms == {"any"}, "Expected a universal wheel.")
     else:
         require(len(platforms) == 3 and "manylinux_2_28_x86_64" in platforms and "win_amd64" in platforms and any(p.startswith("macosx_") for p in platforms), "Missing native platform wheel.")
