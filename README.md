@@ -1,9 +1,11 @@
-# graspkit
+# RelAtom Kit
 
 English | [简体中文](README_zh.md)
 
-`graspkit` is the stable foundation for reading, processing, and plotting
-GRASP atomic-structure calculation results.
+RelAtom Kit is a Python library for reading and analyzing RelAtom and GRASP
+calculation results. It loads energy levels, mixing coefficients, and transition
+data, provides deterministic selection of configuration state functions (CSFs),
+and includes plotting tools for atomic structure and spectroscopy.
 
 ## Package structure
 

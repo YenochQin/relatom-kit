@@ -1,8 +1,9 @@
-# graspkit
+# RelAtom Kit
 
 [English](README.md) | 简体中文
 
-`graspkit` 是用于读取、二次处理和绘制 GRASP 原子结构计算结果的稳定基础库。
+RelAtom Kit 是读取和分析 RelAtom 与 GRASP 计算结果的 Python 库。
+它提供能级、混合系数和跃迁数据的读取接口，支持配置态函数（CSF）的确定性筛选，以及原子结构和光谱数据的绘图。
 
 ## 包结构
 
