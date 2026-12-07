@@ -112,9 +112,8 @@ Do not reuse a directory containing artifacts from other versions. The checker
 prints SHA-256 hashes and rejects mixed versions, missing metadata/licenses,
 unexpected archive contents and absent typing markers. The smoke test starts
 a separate interpreter from a temporary directory, loads the extracted wheel,
-checks its import origin and version, selects CSFs and renders a plot. Locally,
-runtime dependencies come from Tools; this is not a clean dependency-resolution
-test. The CI workflow installs the wheel and dependencies on a fresh runner.
+checks its import origin and version, selects CSFs and renders a plot. Run the
+smoke test and regression suite locally with the shared Tools environment.
 
 ## Files and license
 
@@ -125,29 +124,13 @@ Research notes, agent instructions, tests, local data and historical reports
 are excluded. Full regression tests remain in the development repository.
 The existing GPLv3 license is recorded as `GPL-3.0-only`.
 
-## Build-only CI
+## Build-only workflow run
 
-`.github/workflows/build-release.yml` runs by manual dispatch or by an explicit
-push to a `codex/release-build-check-*` branch. It is also reusable through
-`workflow_call`, so the publishing workflow builds the same commit. It builds
-and checks on Linux, Windows and macOS using Python 3.15, and stores GitHub
-Actions artifacts. It has no PyPI credentials, OIDC publishing permission,
-publish job or tag-triggered upload. CI uses an ephemeral standalone runner;
-it does not create a second runtime in this paired local workspace.
-A universal wheel still relies on its dependencies supporting the target OS.
-Python versions above 3.15 are permitted by metadata but not yet in this matrix.
-
-Until the workflow reaches the default branch, start a check from the release
-commit by pushing it to a dedicated branch, for example:
-
-```fish
-git push origin HEAD:refs/heads/codex/release-build-check-20261020
-```
-
-Choose a fresh suffix for a separate run of an unchanged commit. Normal
-development-branch pushes and tags do not trigger this workflow. Once the
-workflow is on the default branch, the Actions page also offers **Run workflow**
-with a branch selector. Review all three platform jobs before using the artifacts.
+Run **Publish packages** from `main` with both destination inputs off to build
+the wheel and source archive on Linux, Windows, and macOS with Python 3.15.
+The workflow validates archive metadata and collects the release files in the
+**pypi-distributions** artifact. Run the functional tests locally before
+dispatching the workflow.
 
 ## Before a later publication
 
@@ -200,8 +183,8 @@ The `draft` option has no effect when `github_release` is off.
 Preflight checks the requested version against the source before the existing
 Linux/Windows/macOS build matrix runs. The assembler checks package names,
 filename/metadata versions and Python/platform tags across the full matrix.
-It retains one Linux source archive, plus one universal wheel for GraspKit or
-three native wheels for rCSFs. The canonical files are stored in the
+It retains the Linux source archive and universal wheel. The canonical files
+are stored in the
 **pypi-distributions** Actions artifact with SHA-256 hashes in the job summary.
 
 Both upload jobs depend directly on the successful `prepare` job. They each
@@ -221,8 +204,8 @@ that version in the workflow; do not try to overwrite an existing release.
 ### GitHub Release behavior
 
 The Release job automatically reads this run's ID, attempt and source commit
-from GitHub. It verifies the successful completion of preflight, V3 coupling
-tests, all three platform builds and preparation. The PyPI job runs independently.
+from GitHub. It verifies the successful completion of preflight, all three
+platform builds and preparation. The PyPI job runs independently.
 It checks the downloaded artifact's GitHub SHA-256 digest, package metadata and
 wheel platforms before creating a Release. These checks run with Python's
 standard library and the GitHub CLI supplied by the hosted runner.

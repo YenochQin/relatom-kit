@@ -64,10 +64,9 @@ class GitHubReleaseTests(unittest.TestCase):
         self.jobs = [
             {"name": name, "conclusion": result} for name, result in [
                 ("preflight", "success"),
-                ("build / coupling-v3 / coupling-v3", "success"),
-                ("build / build (ubuntu-24.04)", "success"),
-                ("build / build (windows-2022)", "success"),
-                ("build / build (macos-15)", "success"),
+                ("Build (ubuntu-24.04)", "success"),
+                ("Build (windows-2022)", "success"),
+                ("Build (macos-15)", "success"),
                 ("prepare", "success"),
                 ("publish_pypi", "skipped"),
                 ("github_release", None),
@@ -160,8 +159,8 @@ class GitHubReleaseTests(unittest.TestCase):
 
     def test_incomplete_prerequisites_are_rejected(self) -> None:
         for name in (
-            "preflight", "prepare", "build / coupling-v3 / coupling-v3",
-            "build / build (windows-2022)",
+            "preflight", "prepare", "Build (ubuntu-24.04)",
+            "Build (windows-2022)", "Build (macos-15)",
         ):
             with self.subTest(name=name):
                 original = copy.deepcopy(self.jobs)

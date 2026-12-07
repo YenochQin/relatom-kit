@@ -67,10 +67,9 @@ def validate_run(
             latest[name] = job
     for name in (
         "preflight",
-        "build / coupling-v3 / coupling-v3",
-        "build / build (ubuntu-24.04)",
-        "build / build (windows-2022)",
-        "build / build (macos-15)",
+        "Build (ubuntu-24.04)",
+        "Build (windows-2022)",
+        "Build (macos-15)",
         "prepare",
     ):
         require(
