@@ -12,9 +12,10 @@ The main reason is objective mismatch. Your screening task is effectively a head
 
 A standard regression loss treats all samples more evenly. That means the model spends too much capacity fitting the vast tail of near-zero CSFs, even though those are mostly irrelevant for screening.
 
-## What The Current Code Does
+## Implementation at the Time of the Review
 
-The repository already reflects this tradeoff:
+This review refers to the ML implementation in the former `graspkit` package.
+ML code now belongs to RelAtom Workflows.
 
 - The classifier path converts CI² into binary importance labels using `CI² >= cutoff_value` in `src/graspkit/ml_module/ml_initializer.py` and trains a multi-label classifier in `src/graspkit/ml_module/ml_trainer.py`.
 - The regression path predicts `log10(CI²)` directly in `src/graspkit/ml_module/ml_regression_trainer.py` using a Huber-loss MLP in `src/graspkit/ml_module/ml_regression_model.py`.
@@ -26,7 +27,7 @@ That ranking rule is directionally reasonable for screening, but the training lo
 
 ### 1. Heavy-tail compression is still not enough
 
-Even after `log10`, the target range is still huge. The current code also clips at `1e-15`, which collapses everything below that into one floor value; your stated tail extends to about `1e-20`, so the bottom 5 orders are discarded in training.
+Even after `log10`, the target range is still huge. The reviewed code clips at `1e-15`, which collapses everything below that into one floor value. The stated tail extends to about `1e-20`, so the bottom 5 orders are discarded in training.
 
 ### 2. Absolute error is not your real metric
 

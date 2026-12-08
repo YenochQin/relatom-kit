@@ -5,7 +5,7 @@ This guide describes RelAtom Kit 3.8.2.
 The public functions below belong to `relatom_kit.CSFs_processor`. They do not
 depend on ML configuration, PyTorch, scikit-learn or a calculation workflow.
 Callers choose thresholds and budgets and decide what to do with the returned
-diagnostics. rCSFs owns descriptor generation and the V3 Parquet format.
+diagnostics. RelAtom CSF owns descriptor generation and the V3 Parquet format.
 
 ## Cumulative selection
 
@@ -53,11 +53,11 @@ to this block interface; its loader has already selected the requested ASF rows.
 
 ## Coupling groups
 
-Read the descriptor dataset with a V3-capable rCSFs build using
+Read the descriptor dataset with a V3-capable RelAtom CSF build using
 `relatom_csf.read_csfs(path, include_block_id=True, include_coupling_signature=True)`.
 Pass the returned DataFrame to `collect_coupling_groups`,
 `summarize_coupling_ci_squared`, or the coupling selection functions.
-rCSFs validates the file version and layout.
+RelAtom CSF validates the file version and layout.
 
 - `idx` is the original CSF row number. `block_id` identifies each explicit
   block, including adjacent blocks with the same J and parity.

@@ -62,7 +62,7 @@ dependencies = [
 python -m pip install 'relatom-kit>=3.8.2'
 ```
 
-两种方式提供相同的 Python API，均包含绘图功能。如果项目同时使用 rCSFs，
+两种方式提供相同的 Python API，均包含绘图功能。如果项目同时使用 RelAtom CSF，
 可另行执行 `uv add 'relatom-csf>=4.3.2'`。本地 wheel 安装见 [INSTALL.md](INSTALL.md)。
 
 ## 导入示例
