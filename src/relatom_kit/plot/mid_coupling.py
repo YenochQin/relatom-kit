@@ -15,8 +15,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 
-from graspkit.CSFs_processor import summarize_coupling_ci_squared
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.CSFs_processor import summarize_coupling_ci_squared
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
 _CHANNEL_COLORS: tuple[str, ...] = (

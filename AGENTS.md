@@ -1,4 +1,4 @@
-# GraspKit Guidelines
+# RelAtom Kit Guidelines
 
 ## Shell commands
 
@@ -6,12 +6,12 @@ All shell commands shown to the user, including replies, documentation, and copy
 
 ## Ownership and interfaces
 
-`relatom-kit` is the stable GRASP processing library. The wheel contains `src/graspkit/` and `src/graspkit_plot/`; tests are under `tests/` and documentation under `docs/`.
+`relatom-kit` distributes the `relatom_kit` Python package from `src/relatom_kit/`. Tests are under `tests/` and documentation under `docs/`.
 
 - Use `data_IO/` for loaders and stable CSF persistence, `CSFs_processor/` for deterministic CSF algorithms, and `grasp_data_extractor/` for ASF, transition, and orbital post-processing.
-- Shared models and environment detection belong in `utils/`; plotting belongs in `graspkit_plot/`.
+- Shared models and environment detection belong in `utils/`; plotting belongs in `plot/`.
 - The package root exposes metadata. Import functionality from explicit subpackages.
-- ML models, ML configuration, training, and workflow state belong in sibling `graspkit-tools`. Do not introduce PyTorch or scikit-learn dependencies here.
+- ML models, ML configuration, training, and workflow state belong in sibling `relatom-workflows`. Do not introduce PyTorch or scikit-learn dependencies here.
 - Accept source-agnostic reference energies; NIST export parsing belongs in `nist_data`.
 
 ## Environment and checks

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from graspkit.data_IO import RWFNFileLoader
+from relatom_kit.data_IO import RWFNFileLoader
 
 
 def _record(payload: bytes) -> bytes:

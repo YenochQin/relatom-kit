@@ -64,13 +64,12 @@ name = "aliyun"
 url = "https://mirrors.aliyun.com/pypi/simple/"
 
 [tool.hatch.version]
-path = "src/graspkit/version.py"
+path = "src/relatom_kit/version.py"
 
 [tool.hatch.build.targets.sdist]
 # Ship only the standalone library and its public installation/release docs.
 only-include = [
-    "src/graspkit",
-    "src/graspkit_plot",
+    "src/relatom_kit",
     "pyproject.toml",
     "LICENSE",
     "README.md",
@@ -86,10 +85,7 @@ only-include = [
 exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.hatch.build.targets.wheel]
-packages = [
-    "src/graspkit",
-    "src/graspkit_plot",
-]
+packages = ["src/relatom_kit"]
 
 [tool.ruff.lint]
 select = ["NPY201"]

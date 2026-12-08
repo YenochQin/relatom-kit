@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 
-from graspkit.CSFs_processor import (
+from relatom_kit.CSFs_processor import (
     complete_orbital_coverage,
     count_orbital_coverage,
     iter_unselected_csf_indices,
@@ -16,7 +16,7 @@ from graspkit.CSFs_processor import (
     select_csf_indices_by_cumulative_weight,
     validate_selection_idxs,
 )
-from graspkit.grasp_data_extractor.rmix_data_processor import (
+from relatom_kit.grasp_data_extractor.rmix_data_processor import (
     filter_sorted_ci_scores_by_cumulative,
 )
 
@@ -220,7 +220,7 @@ def test_kit_selection_does_not_import_ml_packages() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import graspkit.CSFs_processor; assert 'torch' not in sys.modules; assert 'sklearn' not in sys.modules; assert not any(n.startswith('ml_CSFs_selection_scripts') for n in sys.modules)",
+            "import sys; import relatom_kit.CSFs_processor; assert 'torch' not in sys.modules; assert 'sklearn' not in sys.modules; assert not any(n.startswith('ml_CSFs_selection_scripts') for n in sys.modules)",
         ],
         text=True,
         capture_output=True,

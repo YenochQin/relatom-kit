@@ -24,18 +24,17 @@ from packaging.version import Version
 
 NAME = "relatom-kit"
 LICENSE = "GPL-3.0-only"
-WHEEL_ROOTS = {"graspkit", "graspkit_plot"}
+WHEEL_ROOTS = {"relatom_kit"}
 WHEEL_REQUIRED = {
-    "graspkit/__init__.py",
-    "graspkit/version.py",
-    "graspkit/py.typed",
-    "graspkit_plot/__init__.py",
+    "relatom_kit/__init__.py",
+    "relatom_kit/version.py",
+    "relatom_kit/py.typed",
+    "relatom_kit/plot/__init__.py",
 }
 SDIST_PATTERNS = {
     ".gitignore",  # Hatchling includes its VCS exclusion rules in source archives.
-    "src/graspkit/*.py",
-    "src/graspkit/py.typed",
-    "src/graspkit_plot/*.py",
+    "src/relatom_kit/*.py",
+    "src/relatom_kit/py.typed",
     "pyproject.toml",
     "PKG-INFO",
     "LICENSE",
@@ -52,8 +51,8 @@ SDIST_REQUIRED = {
     "LICENSE",
     "README.md",
     "docs/csf-selection-primitives.md",
-    "src/graspkit/version.py",
-    "src/graspkit/py.typed",
+    "src/relatom_kit/version.py",
+    "src/relatom_kit/py.typed",
     "scripts/check_release.py",
 }
 
@@ -107,23 +106,6 @@ def check_archive(path: Path) -> tuple[str, bool]:
             dist_info = metadata_name.rsplit("/", 1)[0]
             for license_file in metadata.get_all("License-File", []):
                 assert f"{dist_info}/licenses/{license_file}" in names, license_file
-            if NAME == "rcsfs":
-                binaries = [
-                    name
-                    for name in names
-                    if name.startswith("rcsfs/_rcsfs")
-                    and name.endswith((".so", ".pyd"))
-                ]
-                assert len(binaries) == 1, (
-                    f"Expected only the built native extension: {binaries}"
-                )
-                expected_suffix = (
-                    ".pyd"
-                    if all(tag.platform.startswith("win") for tag in tags)
-                    else ".so"
-                )
-                assert binaries[0].endswith(expected_suffix), binaries
-                assert f"{dist_info}/entry_points.txt" in names
         return version, bool(tags & set(sys_tags()))
 
     with tarfile.open(path, "r:gz") as archive:
@@ -163,16 +145,16 @@ def smoke(unpacked: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
-    import graspkit
-    import graspkit_plot
-    from graspkit.data_IO import EnergyFileLoader, MixCoefLoader
-    from graspkit.CSFs_processor import select_csf_indices_above_ci_squared_cutoff
-    from graspkit_plot import configure_matplotlib_for_publication
+    import relatom_kit
+    import relatom_kit.plot
+    from relatom_kit.data_IO import EnergyFileLoader, MixCoefLoader
+    from relatom_kit.CSFs_processor import select_csf_indices_above_ci_squared_cutoff
+    from relatom_kit.plot import configure_matplotlib_for_publication
     import matplotlib.pyplot as plt
 
-    assert Path(graspkit.__file__).is_relative_to(unpacked)
-    assert Path(graspkit_plot.__file__).is_relative_to(unpacked)
-    assert graspkit.__version__ == version(NAME)
+    assert Path(relatom_kit.__file__).is_relative_to(unpacked)
+    assert Path(relatom_kit.plot.__file__).is_relative_to(unpacked)
+    assert relatom_kit.__version__ == version(NAME)
     assert EnergyFileLoader and MixCoefLoader
     selected = select_csf_indices_above_ci_squared_cutoff(
         np.array([0.8, 0.1, 0.5]), ci_squared_cutoff=0.1
@@ -184,7 +166,7 @@ def smoke(unpacked: Path) -> None:
     fig.savefig(unpacked / "smoke.png")
     plt.close(fig)
     assert (unpacked / "smoke.png").stat().st_size > 0
-    print(f"Wheel imports, CSF selection and plotting passed: {graspkit.__version__}")
+    print(f"Wheel imports, CSF selection and plotting passed: {relatom_kit.__version__}")
 
 
 def main() -> None:

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from graspkit.data_IO import MixCoefLoader, write_mix_coefficient_block
+from relatom_kit.data_IO import MixCoefLoader, write_mix_coefficient_block
 
 
 def _records(payloads: list[bytes]) -> bytes:
@@ -175,7 +175,7 @@ def test_loader_rejects_inconsistent_or_incomplete_file(
 
 
 def test_indexed_mixing_stream_roundtrip(tmp_path: Path) -> None:
-    from graspkit.utils.data_modules import MixCoefficientBlock
+    from relatom_kit.utils.data_modules import MixCoefficientBlock
 
     path = tmp_path / "case.cimix"
     basis_id = "05" * 32

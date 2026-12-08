@@ -1,5 +1,5 @@
 # -*- encoding: utf-8 -*-
-"""Lightweight utility exports for core graspkit consumers."""
+"""Lightweight utility exports for core relatom_kit consumers."""
 
 from .data_modules import MixCoefficientData
 from .environment_config import (

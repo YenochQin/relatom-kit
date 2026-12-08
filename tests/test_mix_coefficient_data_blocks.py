@@ -4,9 +4,9 @@ from typing import Any
 import numpy as np
 import pytest
 
-from graspkit.data_IO.loaders.mix_coef_loader import MixCoefLoader
+from relatom_kit.data_IO.loaders.mix_coef_loader import MixCoefLoader
 
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
 def test_mix_coefficient_data_derives_metadata_lists_from_blocks() -> None:
@@ -100,7 +100,7 @@ def test_mix_coef_loader_builds_blocks(
     monkeypatch.setattr(MixCoefLoader, "read_fortran_record", fake_read_fortran_record)
     monkeypatch.setattr(MixCoefLoader, "read_mixed_scalars", fake_read_mixed_scalars)
     monkeypatch.setattr(
-        "graspkit.data_IO.loaders.mix_coef_loader.print_mix_coef_levels_rich",
+        "relatom_kit.data_IO.loaders.mix_coef_loader.print_mix_coef_levels_rich",
         lambda data: printed.append(data),
     )
 
@@ -144,8 +144,8 @@ def test_print_mix_coef_levels_uses_block_j_values(
         def print(self, *args: object, **kwargs: object) -> None:
             return None
 
-    monkeypatch.setattr("graspkit.data_IO.loaders.mix_coef_loader.Table", DummyTable)
-    monkeypatch.setattr("graspkit.data_IO.loaders.mix_coef_loader.Console", DummyConsole)
+    monkeypatch.setattr("relatom_kit.data_IO.loaders.mix_coef_loader.Table", DummyTable)
+    monkeypatch.setattr("relatom_kit.data_IO.loaders.mix_coef_loader.Console", DummyConsole)
 
     data = MixCoefficientData(
         blocks=[
@@ -177,7 +177,7 @@ def test_print_mix_coef_levels_uses_block_j_values(
         sorted_level_energies=[0.0, 0.1],
     )
 
-    from graspkit.data_IO.loaders.mix_coef_loader import print_mix_coef_levels_rich
+    from relatom_kit.data_IO.loaders.mix_coef_loader import print_mix_coef_levels_rich
 
     print_mix_coef_levels_rich(data)
 

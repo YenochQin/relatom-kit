@@ -3,7 +3,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from graspkit.CSFs_processor.extraction import (
+from relatom_kit.CSFs_processor.extraction import (
     CsfDocument,
     create_csf_document,
     write_csf_documents,
@@ -188,7 +188,7 @@ def test_write_csf_documents_rejects_output_matching_extra_input_path(
 
 
 def test_legacy_extraction_aliases_are_removed() -> None:
-    import graspkit.CSFs_processor as csfs_processor
+    import relatom_kit.CSFs_processor as csfs_processor
 
     assert not hasattr(csfs_processor, "SelectedCsfsBlock")
     assert not hasattr(csfs_processor, "select_csfs_block")

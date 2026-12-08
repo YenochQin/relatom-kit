@@ -14,18 +14,17 @@ sys.path.insert(0, str(SRC))
 
 
 @pytest.fixture(autouse=True)
-def preserve_graspkit_modules() -> None:
+def preserve_relatom_kit_modules() -> None:
     saved_modules = {
         name: module
         for name, module in sys.modules.items()
-        if name == "graspkit" or name.startswith("graspkit.") or name.startswith("graspkit_")
+        if name == "relatom_kit" or name.startswith("relatom_kit.")
     }
     yield
     for module_name in list(sys.modules):
         if (
-            module_name == "graspkit"
-            or module_name.startswith("graspkit.")
-            or module_name.startswith("graspkit_")
+            module_name == "relatom_kit"
+            or module_name.startswith("relatom_kit.")
         ):
             sys.modules.pop(module_name, None)
     sys.modules.update(saved_modules)
@@ -51,28 +50,27 @@ def _run_python(code: str) -> dict[str, object]:
     return json.loads(result.stdout)
 
 
-def _clear_graspkit_modules() -> None:
+def _clear_relatom_kit_modules() -> None:
     for module_name in list(sys.modules):
         if (
-            module_name == "graspkit"
-            or module_name.startswith("graspkit.")
-            or module_name.startswith("graspkit_")
+            module_name == "relatom_kit"
+            or module_name.startswith("relatom_kit.")
         ):
             sys.modules.pop(module_name, None)
 
 
-def test_import_graspkit_keeps_root_lightweight() -> None:
+def test_import_relatom_kit_keeps_root_lightweight() -> None:
     result = _run_python(
         """
 import json
 import sys
 
-import graspkit
+import relatom_kit
 
 print(json.dumps({
-    "all": graspkit.__all__,
-    "ml_loaded": any(name == "graspkit.ml_module" or name.startswith("graspkit.ml_module.") for name in sys.modules),
-    "plot_loaded": any(name == "graspkit_plot" or name.startswith("graspkit_plot.") for name in sys.modules),
+    "all": relatom_kit.__all__,
+    "ml_loaded": any(name == "relatom_kit.ml_module" or name.startswith("relatom_kit.ml_module.") for name in sys.modules),
+    "plot_loaded": any(name == "relatom_kit.plot" or name.startswith("relatom_kit.plot.") for name in sys.modules),
 }))
 """
     )
@@ -82,17 +80,17 @@ print(json.dumps({
     assert result["plot_loaded"] is False
 
 
-def test_import_graspkit_data_io_does_not_load_ml_module() -> None:
+def test_import_relatom_kit_data_io_does_not_load_ml_module() -> None:
     result = _run_python(
         """
 import json
 import sys
 
-import graspkit.data_IO
+import relatom_kit.data_IO
 
 print(json.dumps({
-    "ml_loaded": any(name == "graspkit.ml_module" or name.startswith("graspkit.ml_module.") for name in sys.modules),
-    "plot_loaded": any(name == "graspkit_plot" or name.startswith("graspkit_plot.") for name in sys.modules),
+    "ml_loaded": any(name == "relatom_kit.ml_module" or name.startswith("relatom_kit.ml_module.") for name in sys.modules),
+    "plot_loaded": any(name == "relatom_kit.plot" or name.startswith("relatom_kit.plot.") for name in sys.modules),
 }))
 """
     )
@@ -102,33 +100,33 @@ print(json.dumps({
 
 
 def test_root_does_not_expose_tools_configuration() -> None:
-    _clear_graspkit_modules()
-    graspkit = importlib.import_module("graspkit")
+    _clear_relatom_kit_modules()
+    relatom_kit = importlib.import_module("relatom_kit")
 
-    assert "graspkit.data_IO" not in sys.modules
-    assert not hasattr(graspkit, "MLCalConfig")
-    assert not hasattr(graspkit, "CalPath")
-    assert not hasattr(graspkit, "load_config")
-    assert "graspkit.ml_module" not in sys.modules
+    assert "relatom_kit.data_IO" not in sys.modules
+    assert not hasattr(relatom_kit, "MLCalConfig")
+    assert not hasattr(relatom_kit, "CalPath")
+    assert not hasattr(relatom_kit, "load_config")
+    assert "relatom_kit.ml_module" not in sys.modules
 
 
 def test_root_no_longer_exposes_ml_or_plot_compat_exports() -> None:
-    _clear_graspkit_modules()
-    graspkit = importlib.import_module("graspkit")
-    graspkit_utils = importlib.import_module("graspkit.utils")
+    _clear_relatom_kit_modules()
+    relatom_kit = importlib.import_module("relatom_kit")
+    relatom_kit_utils = importlib.import_module("relatom_kit.utils")
 
-    assert not hasattr(graspkit, "train_model")
-    assert not hasattr(graspkit, "inter_coupling_channel_bar")
-    assert not hasattr(graspkit_utils, "inter_coupling_channel_bar")
-    assert not hasattr(graspkit_utils, "fig_settings")
+    assert not hasattr(relatom_kit, "train_model")
+    assert not hasattr(relatom_kit, "inter_coupling_channel_bar")
+    assert not hasattr(relatom_kit_utils, "inter_coupling_channel_bar")
+    assert not hasattr(relatom_kit_utils, "fig_settings")
 
-    assert "graspkit.ml_module" not in sys.modules
-    assert "graspkit_plot" not in sys.modules
+    assert "relatom_kit.ml_module" not in sys.modules
+    assert "relatom_kit.plot" not in sys.modules
 
 
 def test_removed_ml_packages_are_not_importable() -> None:
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module("graspkit.ml_module")
+        importlib.import_module("relatom_kit.ml_module")
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("graspkit_ml")
     with pytest.raises(ModuleNotFoundError):

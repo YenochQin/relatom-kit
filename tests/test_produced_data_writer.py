@@ -11,7 +11,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.data_IO import (  # noqa: E402
+from relatom_kit.data_IO import (  # noqa: E402
     csfs_header_path_for_parquet,
     load_csfs_header_lines,
     write_csfs_blocks_to_cfile,
@@ -77,7 +77,7 @@ def test_write_csfs_blocks_to_cfile_does_not_clobber_existing_target_on_failure(
 
 
 def test_raw_legacy_writer_names_are_not_public() -> None:
-    import graspkit.data_IO as data_io
+    import relatom_kit.data_IO as data_io
 
     assert not hasattr(data_io, "write_sorted_CSFs_to_cfile")
     assert not hasattr(data_io, "write_CSFs_pl_to_cfile")

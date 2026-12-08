@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from graspkit.CSFs_processor.validation import (
+from relatom_kit.CSFs_processor.validation import (
     load_selection_idxs,
     validate_coupling_level,
     validate_header_lines,

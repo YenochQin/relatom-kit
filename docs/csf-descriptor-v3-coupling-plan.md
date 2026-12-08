@@ -17,7 +17,7 @@
 
 ## 实施与验收
 
-1. rCSFs 负责解析原始版本、列顺序和计算码。GraspKit 使用派生列执行耦合分组和 CI² 筛选。[耦合分组实现](../src/graspkit/CSFs_processor/coupling.py)
+1. rCSFs 负责解析原始版本、列顺序和计算码。GraspKit 使用派生列执行耦合分组和 CI² 筛选。[耦合分组实现](../src/relatom_kit/CSFs_processor/coupling.py)
 2. 指定 `coupling_level` 时先去掉末项总 2J，再取所需的中间部分。全签名模式包含总 2J。加权和筛选前核对每块的 CSF 数、总 J、宇称和块内行序，覆盖相邻同 J 同宇称的独立块。
 3. 在库内用公开接口的最小 DataFrame 测试。对于 peel 为 `1s,2s,3s,4s` 的 A₀、A₁（`1s² 2s¹ 3s¹ 4s¹`，3s 处分别 K=0、1），期望签名为 `[0,1,0,1]` 和 `[0,1,2,1]`。B=`1s² 2s² 3s¹ 4s⁰` 的签名为 `[0,0,1]`。三条记录均与总 J=½ 的 mixing 块对齐；深度 1 能分辨 A₀ 与 A₁。再检查纯闭核、非连续全局行号及对错误总 2J 的拒绝。[现有耦合测试](../tests/test_csfs_processor_coupling.py) · [mixing 分块测试](../tests/test_mix_coefficient_data_blocks.py)
 4. 在本地运行真实 V3 Parquet 用例。测试覆盖分组、原始行号、CI 权重选择，以及对宇称不符和块内行重排的拒绝。
@@ -26,5 +26,5 @@
 
 ```fish
 mkdir -p ../temp/tests
-GRASPKIT_TEST_RCSFS_V3=1 PYTHONPATH=src ../relatom-workflows/.venv/bin/python -m pytest tests/test_csfs_processor_coupling.py --basetemp=../temp/tests/graspkit-coupling-v3
+GRASPKIT_TEST_RCSFS_V3=1 PYTHONPATH=src ../relatom-workflows/.venv/bin/python -m pytest tests/test_csfs_processor_coupling.py --basetemp=../temp/tests/relatom-kit-coupling-v3
 ```

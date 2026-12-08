@@ -10,7 +10,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.grasp_data_extractor.asfs_data_processor import (  # noqa: E402
+from relatom_kit.grasp_data_extractor.asfs_data_processor import (  # noqa: E402
     ShellFormatter,
     format_configuration,
     format_energy_configurations,

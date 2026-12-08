@@ -7,8 +7,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from graspkit_plot.fig_settings import optimize_for_plot_type
-from graspkit_plot.plot_functions import (
+from relatom_kit.plot.fig_settings import optimize_for_plot_type
+from relatom_kit.plot.plot_functions import (
     inter_coupling_channel_bar,
     rwfn_plot,
     rwfns_compare_plot,

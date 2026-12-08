@@ -31,20 +31,20 @@ def _run_python(code: str) -> dict[str, object]:
     return json.loads(result.stdout)
 
 
-def test_import_graspkit_keeps_core_boundary_without_ml_and_plot() -> None:
+def test_import_relatom_kit_keeps_core_boundary_without_ml_and_plot() -> None:
     result = _run_python(
         """
 import json
 import sys
 
-import graspkit
-import graspkit.data_IO
+import relatom_kit
+import relatom_kit.data_IO
 
 print(json.dumps({
-    "ml_loaded": any(name == "graspkit.ml_module" or name.startswith("graspkit.ml_module.") for name in sys.modules),
-    "plot_loaded": any(name == "graspkit_plot" or name.startswith("graspkit_plot.") for name in sys.modules),
-    "has_ml_config": hasattr(graspkit.data_IO, "MLCalConfig"),
-    "has_load_config": hasattr(graspkit.data_IO, "load_config"),
+    "ml_loaded": any(name == "relatom_kit.ml_module" or name.startswith("relatom_kit.ml_module.") for name in sys.modules),
+    "plot_loaded": any(name == "relatom_kit.plot" or name.startswith("relatom_kit.plot.") for name in sys.modules),
+    "has_ml_config": hasattr(relatom_kit.data_IO, "MLCalConfig"),
+    "has_load_config": hasattr(relatom_kit.data_IO, "load_config"),
 }))
 """
     )
@@ -55,15 +55,15 @@ print(json.dumps({
     assert result["has_load_config"] is False
 
 
-def test_graspkit_distribution_no_longer_contains_ml_layer() -> None:
+def test_relatom_kit_distribution_no_longer_contains_ml_layer() -> None:
     result = _run_python(
         """
 import json
 from pathlib import Path
-import graspkit
+import relatom_kit
 
 print(json.dumps({
-    "ml_path_exists": (Path(graspkit.__file__).parent / "ml_module").exists(),
+    "ml_path_exists": (Path(relatom_kit.__file__).parent / "ml_module").exists(),
 }))
 """
     )
@@ -71,18 +71,18 @@ print(json.dumps({
     assert result["ml_path_exists"] is False
 
 
-def test_import_graspkit_plot_loads_plot_layer_without_ml() -> None:
+def test_import_relatom_kit_plot_loads_plot_layer_without_ml() -> None:
     result = _run_python(
         """
 import json
 import sys
 
-import graspkit_plot
+import relatom_kit.plot
 
 print(json.dumps({
-    "ml_loaded": any(name == "graspkit.ml_module" or name.startswith("graspkit.ml_module.") for name in sys.modules),
-    "plot_loaded": any(name == "graspkit_plot" or name.startswith("graspkit_plot.") for name in sys.modules),
-    "has_plot_bar": hasattr(graspkit_plot, "inter_coupling_channel_bar"),
+    "ml_loaded": any(name == "relatom_kit.ml_module" or name.startswith("relatom_kit.ml_module.") for name in sys.modules),
+    "plot_loaded": any(name == "relatom_kit.plot" or name.startswith("relatom_kit.plot.") for name in sys.modules),
+    "has_plot_bar": hasattr(relatom_kit.plot, "inter_coupling_channel_bar"),
 }))
 """
     )
@@ -94,13 +94,13 @@ print(json.dumps({
 
 def test_core_sources_do_not_import_ml_module() -> None:
     core_roots = [
-        ROOT / "src" / "graspkit" / "data_IO",
-        ROOT / "src" / "graspkit" / "grasp_data_extractor",
-        ROOT / "src" / "graspkit" / "CSFs_processor",
-        ROOT / "src" / "graspkit" / "utils" / "data_modules.py",
-        ROOT / "src" / "graspkit" / "utils" / "environment_config.py",
-        ROOT / "src" / "graspkit" / "utils" / "quadrupole_deformation.py",
-        ROOT / "src" / "graspkit" / "utils" / "tool_function.py",
+        ROOT / "src" / "relatom_kit" / "data_IO",
+        ROOT / "src" / "relatom_kit" / "grasp_data_extractor",
+        ROOT / "src" / "relatom_kit" / "CSFs_processor",
+        ROOT / "src" / "relatom_kit" / "utils" / "data_modules.py",
+        ROOT / "src" / "relatom_kit" / "utils" / "environment_config.py",
+        ROOT / "src" / "relatom_kit" / "utils" / "quadrupole_deformation.py",
+        ROOT / "src" / "relatom_kit" / "utils" / "tool_function.py",
     ]
 
     offending_imports: list[str] = []
@@ -112,8 +112,8 @@ def test_core_sources_do_not_import_ml_module() -> None:
             for node in ast.walk(module_tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
-                        if alias.name == "graspkit.ml_module" or alias.name.startswith(
-                            "graspkit.ml_module."
+                        if alias.name == "relatom_kit.ml_module" or alias.name.startswith(
+                            "relatom_kit.ml_module."
                         ):
                             offending_imports.append(f"{path}: import {alias.name}")
                 elif isinstance(node, ast.ImportFrom):

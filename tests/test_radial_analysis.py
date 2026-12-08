@@ -5,11 +5,11 @@ import struct
 import numpy as np
 import pytest
 
-from graspkit.data_IO.loaders.radial_analysis_loader import (
+from relatom_kit.data_IO.loaders.radial_analysis_loader import (
     RadialOrbital,
     load_radial_input,
 )
-from graspkit.grasp_data_extractor.radial_analysis import (
+from relatom_kit.grasp_data_extractor.radial_analysis import (
     AnalysisOptions,
     analyze_nodes,
     analyze_orbital,

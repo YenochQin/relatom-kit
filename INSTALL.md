@@ -1,30 +1,30 @@
 # Installation
 
-This development checkout of `relatom-kit` requires Python 3.15 or newer. It provides the `graspkit` and
-`graspkit_plot` import packages. The distribution name is `relatom-kit`, previously `graspkit-atomic`;
-existing import statements need no changes. When migrating an existing project,
-replace the old dependency rather than declaring both distributions, which
-provide the same Python packages.
+This development checkout requires Python 3.15 or newer. Version 3.8.2
+provides the `relatom_kit` package and its `relatom_kit.plot` subpackage.
+To migrate an existing project, use the `relatom-kit` distribution, change
+`graspkit` imports to `relatom_kit`, and change `graspkit_plot` imports to
+`relatom_kit.plot`.
 
 Version 3.8.0 adds support for Suite transition reports and LSJ composition
 reports.
-Use this source checkout until 3.8.1 is available on the package index.
+Use this source checkout until 3.8.2 is available on the package index.
 
 ## Install from PyPI
 
 ```fish
-python -m pip install relatom-kit
+python -m pip install 'relatom-kit>=3.8.2'
 ```
 
-To pin 3.8.1 after it is available on PyPI:
+To pin 3.8.2 after it is available on PyPI:
 
 ```fish
-python -m pip install "relatom-kit==3.8.1"
+python -m pip install "relatom-kit==3.8.2"
 ```
 
 ## Declare a project dependency
 
-Add `"relatom-kit==3.8.1"` to the existing `[project].dependencies` list in
+Add `"relatom-kit==3.8.2"` to the existing `[project].dependencies` list in
 your own `pyproject.toml`. A minimal example:
 
 ```toml
@@ -32,15 +32,15 @@ your own `pyproject.toml`. A minimal example:
 name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
-dependencies = ["relatom-kit==3.8.1"]
+dependencies = ["relatom-kit==3.8.2"]
 ```
 
 For a uv-managed project, run `uv sync` after editing `pyproject.toml`, then
 `uv run python analysis.py` to run your own script in its environment. To let uv
 add the dependency and update the lockfile/environment in one step, use
-`uv add relatom-kit`. See the [README](README.md#with-uv) for a new-project
+`uv add 'relatom-kit>=3.8.2'`. See the [README](README.md#with-uv) for a new-project
 example. Alternatively, install a pip-managed project with `python -m pip install .`.
-Install a V3-capable rCSFs build separately to read V3 descriptors.
+Install `relatom-csf>=4.3.2` separately to read V3 descriptors.
 
 Pip installs the declared runtime dependencies; Rust and the GRASP executables
 are not needed to install this Python library. Reading calculation results
@@ -51,7 +51,7 @@ requires the corresponding GRASP data files.
 To install a downloaded wheel, use its exact filename:
 
 ```fish
-python -m pip install /path/to/relatom_kit-3.8.1-py3-none-any.whl
+python -m pip install /path/to/relatom_kit-3.8.2-py3-none-any.whl
 ```
 
 A standalone source checkout also supports `python -m pip install .`.
@@ -59,8 +59,8 @@ A standalone source checkout also supports `python -m pip install .`.
 ## Verification
 
 ```fish
-python -c "from graspkit.data_IO import EnergyFileLoader; print(EnergyFileLoader)"
-python -c "import graspkit_plot; print(graspkit_plot.__file__)"
+python -c "from relatom_kit.data_IO import EnergyFileLoader; print(EnergyFileLoader)"
+python -c "import relatom_kit.plot; print(relatom_kit.plot.__file__)"
 ```
 
 For builds and artifact tests, see [the release guide](docs/releasing.md).

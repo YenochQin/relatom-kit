@@ -6,17 +6,17 @@ from matplotlib.colors import to_hex
 import numpy as np
 import polars as pl
 import pytest
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 matplotlib.use("Agg")
 
-from graspkit_plot import (
+from relatom_kit.plot import (
     MidCouplingPlotSeries,
     build_mid_coupling_plot_series,
     plot_mid_coupling_contribution,
     save_mid_coupling_plots,
 )
-from graspkit_plot.mid_coupling import _mid_coupling_bar_colors
+from relatom_kit.plot.mid_coupling import _mid_coupling_bar_colors
 
 
 def _mix_data() -> MixCoefficientData:

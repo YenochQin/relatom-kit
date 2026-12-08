@@ -1,10 +1,10 @@
-"""Plotting and publication-style helpers for graspkit.
+"""Plotting and publication-style helpers for relatom_kit.
 
 This package isolates ``matplotlib``-dependent code so that importing
-``graspkit`` or ``graspkit.utils`` never triggers matplotlib loading.
+``relatom_kit`` or ``relatom_kit.utils`` never triggers matplotlib loading.
 Import explicitly from here when publication-quality figures are needed::
 
-    from graspkit_plot import configure_matplotlib_for_publication
+    from relatom_kit.plot import configure_matplotlib_for_publication
 """
 
 from .fig_settings import *  # noqa: F403

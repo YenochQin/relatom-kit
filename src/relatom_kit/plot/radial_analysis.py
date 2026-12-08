@@ -13,8 +13,8 @@ from matplotlib.axes import Axes
 from matplotlib.ticker import SymmetricalLogLocator
 import numpy as np
 
-from graspkit.data_IO.loaders.radial_analysis_loader import RadialOrbital
-from graspkit.grasp_data_extractor.radial_analysis import OrbitalAnalysis, PairAnalysis
+from relatom_kit.data_IO.loaders.radial_analysis_loader import RadialOrbital
+from relatom_kit.grasp_data_extractor.radial_analysis import OrbitalAnalysis, PairAnalysis
 
 
 def _radius_axis(ax: Axes, r: np.typing.NDArray[np.float64], log_radius: bool) -> None:

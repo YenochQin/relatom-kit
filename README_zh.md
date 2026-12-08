@@ -7,21 +7,21 @@ RelAtom Kit 是读取和分析 RelAtom 与 GRASP 计算结果的 Python 库。
 
 ## 包结构
 
-- `graspkit.data_IO`：GRASP 文本/二进制文件加载器和稳定的 CSF 写出接口。
-- `graspkit.grasp_data_extractor`：ASF、能级、组分、跃迁和混合系数二次处理。
-- `graspkit.CSFs_processor`：CSF 解析、描述符和确定性筛选函数。
-- `graspkit.utils`：通用 GRASP 数据模型、环境检测和量子数工具。
-- `graspkit_plot`：绘图和出版级样式工具。
+- `relatom_kit.data_IO`：GRASP 文本/二进制文件加载器和稳定的 CSF 写出接口。
+- `relatom_kit.grasp_data_extractor`：ASF、能级、组分、跃迁和混合系数二次处理。
+- `relatom_kit.CSFs_processor`：CSF 解析、描述符和确定性筛选函数。
+- `relatom_kit.utils`：通用 GRASP 数据模型、环境检测和量子数工具。
+- `relatom_kit.plot`：绘图和出版级样式工具。
 
-3.8.1 修复 Suite 能级表和 LSJ 组分报告中带编号的单子壳层 LS 项解析。
-详见[版本说明](docs/releasing.md#changes-in-381)和 [CSF 处理接口文档](docs/csf-selection-primitives.md)。
+3.8.2 将 Python API 迁移到 `relatom_kit`。
+详见[版本说明](docs/releasing.md#changes-in-382)和 [CSF 处理接口文档](docs/csf-selection-primitives.md)。
 
 ## 安装
 
-3.8.1 发布前可使用本版源码安装。
+3.8.2 发布前可使用本版源码安装。
 
 使用 Python 3.15 或更新版本，从 [PyPI 安装 relatom-kit](https://pypi.org/project/relatom-kit/)。
-分发包名为 `relatom-kit`，Python 导入名为 `graspkit` 和 `graspkit_plot`。
+分发包名为 `relatom-kit`，Python 导入名为 `relatom_kit` 和 `relatom_kit.plot`。
 
 ### 使用 uv 管理项目
 
@@ -30,14 +30,14 @@ RelAtom Kit 是读取和分析 RelAtom 与 GRASP 计算结果的 Python 库。
 ```fish
 uv init --python 3.15 atomic-analysis
 cd atomic-analysis
-uv add relatom-kit
-uv run python -c "import graspkit; print(graspkit.__version__)"
+uv add 'relatom-kit>=3.8.2'
+uv run python -c "import relatom_kit; print(relatom_kit.__version__)"
 ```
 
-已有 uv 项目使用 Python 3.15 或更新版本时，直接在其目录运行 `uv add relatom-kit`。
+已有 uv 项目使用 Python 3.15 或更新版本时，直接在其目录运行 `uv add 'relatom-kit>=3.8.2'`。
 该命令会将依赖写入 `pyproject.toml`，更新 `uv.lock`，并安装到项目的 `.venv` 中。
 运行自己的分析脚本时使用 `uv run python analysis.py`，无需手动激活环境。
-3.8.1 在包索引可用后，可用 `uv add "relatom-kit==3.8.1"` 固定版本。
+3.8.2 在包索引可用后，可用 `uv add "relatom-kit==3.8.2"` 固定版本。
 
 也可以手动将依赖加入已有的 `pyproject.toml`：
 
@@ -47,7 +47,7 @@ name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "relatom-kit==3.8.1",
+    "relatom-kit==3.8.2",
 ]
 ```
 
@@ -59,19 +59,19 @@ dependencies = [
 安装到已有的 Python 环境：
 
 ```fish
-python -m pip install relatom-kit
+python -m pip install 'relatom-kit>=3.8.2'
 ```
 
 两种方式提供相同的 Python API，均包含绘图功能。如果项目同时使用 rCSFs，
-可另行执行 `uv add rcsfs`。本地 wheel 安装见 [INSTALL.md](INSTALL.md)。
+可另行执行 `uv add 'relatom-csf>=4.3.2'`。本地 wheel 安装见 [INSTALL.md](INSTALL.md)。
 
 ## 导入示例
 
 ```python
-from graspkit.data_IO import EnergyFileLoader, MixCoefLoader
-from graspkit.grasp_data_extractor import format_energy_configurations
-from graspkit.CSFs_processor import select_csf_indices_by_ci_squared_cutoff
-from graspkit_plot import configure_matplotlib_for_publication
+from relatom_kit.data_IO import EnergyFileLoader, MixCoefLoader
+from relatom_kit.grasp_data_extractor import format_energy_configurations
+from relatom_kit.CSFs_processor import select_csf_indices_by_ci_squared_cutoff
+from relatom_kit.plot import configure_matplotlib_for_publication
 ```
 
 ## Windows 终端编码
@@ -87,7 +87,7 @@ python -X utf8 your_script.py
 也可以使用以下命令快速检查混合系数文件的加载：
 
 ```powershell
-python -X utf8 -c "from graspkit.data_IO import MixCoefLoader; MixCoefLoader(r'path\to\file.m').load()"
+python -X utf8 -c "from relatom_kit.data_IO import MixCoefLoader; MixCoefLoader(r'path\to\file.m').load()"
 ```
 
 `-X utf8` 只会调整 Python 的文本与终端输出编码，不会改变 GRASP 文件的解析方式。

@@ -7,9 +7,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from graspkit.CSFs_processor.extraction import create_csf_document
-from graspkit.CSFs_processor.mr_selection import MrTarget, select_mr_csfs
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.CSFs_processor.extraction import create_csf_document
+from relatom_kit.CSFs_processor.mr_selection import MrTarget, select_mr_csfs
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
 HEADER = ["Core subshells:", "", "Peel subshells:", "  2s   2p-  2p   3s", "CSF(s):"]

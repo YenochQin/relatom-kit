@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-import graspkit.CSFs_processor as csfs_processor
+import relatom_kit.CSFs_processor as csfs_processor
 
-from graspkit.CSFs_processor.selection import (
+from relatom_kit.CSFs_processor.selection import (
     random_choose_csfs,
     rmix_cumulative_selected_row_idxs,
     select_csf_indices_above_ci_squared_cutoff,
@@ -19,7 +19,7 @@ def test_sort_csfs_by_mix_coefficient_names_coefficient_cutoff_explicitly() -> N
     )
 
     assert result == [["csf1"]]
-from graspkit.grasp_data_extractor.rmix_data_processor import RmixCiSquaredData
+from relatom_kit.grasp_data_extractor.rmix_data_processor import RmixCiSquaredData
 
 
 def test_sort_csfs_by_mix_coefficient_accepts_1d_single_asf_input() -> None:

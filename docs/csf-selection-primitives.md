@@ -1,8 +1,8 @@
 # CI weights, CSF indices and orbital coverage
 
-This guide describes GraspKit 3.8.1.
+This guide describes RelAtom Kit 3.8.2.
 
-The public functions below belong to `graspkit.CSFs_processor`. They do not
+The public functions below belong to `relatom_kit.CSFs_processor`. They do not
 depend on ML configuration, PyTorch, scikit-learn or a calculation workflow.
 Callers choose thresholds and budgets and decide what to do with the returned
 diagnostics. rCSFs owns descriptor generation and the V3 Parquet format.
@@ -11,7 +11,7 @@ diagnostics. rCSFs owns descriptor generation and the V3 Parquet format.
 
 ```python
 import numpy as np
-from graspkit.CSFs_processor import select_csf_indices_by_cumulative_weight
+from relatom_kit.CSFs_processor import select_csf_indices_by_cumulative_weight
 
 selection = select_csf_indices_by_cumulative_weight(
     np.array([[0.90, 0.09, 0.01], [0.05, 0.90, 0.05]]),
@@ -54,7 +54,7 @@ to this block interface; its loader has already selected the requested ASF rows.
 ## Coupling groups
 
 Read the descriptor dataset with a V3-capable rCSFs build using
-`rcsfs.read_csfs(path, include_block_id=True, include_coupling_signature=True)`.
+`relatom_csf.read_csfs(path, include_block_id=True, include_coupling_signature=True)`.
 Pass the returned DataFrame to `collect_coupling_groups`,
 `summarize_coupling_ci_squared`, or the coupling selection functions.
 rCSFs validates the file version and layout.
@@ -98,7 +98,7 @@ block-alignment cases and the fixture-based regression command.
 ## Orbital coverage
 
 ```python
-from graspkit.CSFs_processor import complete_orbital_coverage
+from relatom_kit.CSFs_processor import complete_orbital_coverage
 
 occupied = np.array([[True, False], [False, True], [True, True]])
 coverage = complete_orbital_coverage(

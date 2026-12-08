@@ -10,7 +10,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.data_IO import EnergyFileLoader  # noqa: E402
+from relatom_kit.data_IO import EnergyFileLoader  # noqa: E402
 
 
 def _write_level_file(tmp_path: Path) -> Path:

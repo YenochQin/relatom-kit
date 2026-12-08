@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from graspkit.data_IO import RWFNOrbitalData
+from relatom_kit.data_IO import RWFNOrbitalData
 
 
 def radial_norm(orbital: RWFNOrbitalData) -> float:

@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from graspkit.data_IO import RWFNOrbitalData
-from graspkit.grasp_data_extractor import (
+from relatom_kit.data_IO import RWFNOrbitalData
+from relatom_kit.grasp_data_extractor import (
     count_radial_nodes,
     mean_radial_radius,
     radial_norm,

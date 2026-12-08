@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from graspkit.utils.quadrupole_deformation import calculate_deformation
+from relatom_kit.utils.quadrupole_deformation import calculate_deformation
 
 
 def test_calculate_deformation_returns_named_physical_quantities() -> None:

@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from graspkit.grasp_data_extractor import rmix_data_processor
-from graspkit.grasp_data_extractor.rmix_data_processor import (
+from relatom_kit.grasp_data_extractor import rmix_data_processor
+from relatom_kit.grasp_data_extractor.rmix_data_processor import (
     RmixCiSquaredData,
     RmixCsfIndexSelection,
     ci_squared,
@@ -13,12 +13,12 @@ from graspkit.grasp_data_extractor.rmix_data_processor import (
     load_rmix_ci_squared,
     sort_ci_scores,
 )
-from graspkit.CSFs_processor.selection import (
+from relatom_kit.CSFs_processor.selection import (
     select_csf_indices_above_ci_squared_cutoff,
     select_csf_indices_by_ci_squared_cutoff,
     sort_csfs_by_mix_coefficient,
 )
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
 def _mix_block(
@@ -215,7 +215,7 @@ def test_rmix_ci_squared_data_methods_return_csf_index_selections() -> None:
 
 
 def test_rmix_processor_api_is_exported_from_grasp_data_extractor_package() -> None:
-    from graspkit.grasp_data_extractor import (
+    from relatom_kit.grasp_data_extractor import (
         RmixCiSquaredData,
         RmixCsfIndexSelection,
         ci_squared,
@@ -235,7 +235,7 @@ def test_rmix_processor_api_is_exported_from_grasp_data_extractor_package() -> N
 
 
 def test_removed_rmix_analysis_api_is_not_exported() -> None:
-    import graspkit.grasp_data_extractor as extractor
+    import relatom_kit.grasp_data_extractor as extractor
 
     assert not hasattr(extractor, "RmixAsfSelection")
     assert not hasattr(extractor, "RmixBlockSelection")
@@ -358,7 +358,7 @@ def test_sort_by_mix_coefficient_preserves_sorted_csf_records() -> None:
 def test_sort_by_mix_coefficient_uses_direct_block_scores(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import graspkit.CSFs_processor.selection as selection_module
+    import relatom_kit.CSFs_processor.selection as selection_module
 
     def fail_aggregate(*args: object, **kwargs: object) -> None:
         raise AssertionError(

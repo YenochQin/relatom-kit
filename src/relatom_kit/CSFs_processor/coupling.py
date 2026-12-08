@@ -1,7 +1,7 @@
 # -*- encoding: utf-8 -*-
 """Analyze coupling signatures from the rCSFs V3 DataFrame interface.
 
-Use ``rcsfs.read_csfs`` with ``include_block_id`` and
+Use ``relatom_csf.read_csfs`` with ``include_block_id`` and
 ``include_coupling_signature`` enabled. The reader supplies a non-empty
 ``List(Int32)`` signature from the canonical print positions of occupied peel
 subshells. Its intermediate entries are doubled angular momenta (including
@@ -104,7 +104,7 @@ def collect_coupling_groups(
     """Group rCSFs coupling signatures with local and global CSF indices.
 
     Args:
-        csfs_df: V3 DataFrame returned by ``rcsfs.read_csfs`` with both
+        csfs_df: V3 DataFrame returned by ``relatom_csf.read_csfs`` with both
             ``include_block_id`` and ``include_coupling_signature`` enabled.
         coupling_level: Number of trailing intermediate entries used as the
             grouping pattern. First remove the signature's final total ``2J``.
@@ -414,7 +414,7 @@ def select_csfs_by_coupling_theme(
 ) -> pl.DataFrame:
     """Select rCSFs rows by CI-square threshold and dominant coupling theme.
 
-    The V3 input must be returned by :func:`rcsfs.read_csfs` with both
+    The V3 input must be returned by :func:`relatom_csf.read_csfs` with both
     ``include_block_id`` and ``include_coupling_signature`` enabled. For every
     block, the result is the source-ordered union of CSFs whose selected-ASF
     CI-square exceeds ``ci_squared_cutoff`` and every member of the dominant coupling

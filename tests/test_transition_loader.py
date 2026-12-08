@@ -9,7 +9,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.data_IO import TransitionLoader  # noqa: E402
+from relatom_kit.data_IO import TransitionLoader  # noqa: E402
 
 
 def test_lsj_transition_loader_preserves_level_energy_strings(tmp_path: Path) -> None:

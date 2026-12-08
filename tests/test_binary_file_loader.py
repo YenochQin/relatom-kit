@@ -12,7 +12,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.data_IO.loaders.binary_file_loader import (  # noqa: E402
+from relatom_kit.data_IO.loaders.binary_file_loader import (  # noqa: E402
     BinaryFileLoader,
 )
 

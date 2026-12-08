@@ -82,7 +82,7 @@ def validate_run(
 
 
 def source_version(repository: str, sha: str) -> str:
-    filename = "src/graspkit/version.py" if PACKAGE == "relatom-kit" else "Cargo.toml"
+    filename = "src/relatom_kit/version.py" if PACKAGE == "relatom-kit" else "Cargo.toml"
     blob = api(repository, f"contents/{filename}?ref={sha}")
     text = base64.b64decode(blob["content"]).decode()
     if filename.endswith(".toml"):

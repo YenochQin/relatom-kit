@@ -8,7 +8,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from graspkit.data_IO import HyperfineStructureLoader  # noqa: E402
+from relatom_kit.data_IO import HyperfineStructureLoader  # noqa: E402
 
 
 def test_hyperfine_structure_loader_parses_h_file(tmp_path: Path) -> None:

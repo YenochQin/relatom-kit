@@ -6,13 +6,13 @@ import numpy as np
 import polars as pl
 import pytest
 
-from graspkit.CSFs_processor import (
+from relatom_kit.CSFs_processor import (
     collect_coupling_groups,
     select_csfs_by_coupling_theme,
     select_csfs_by_cumulative_coupling,
     summarize_coupling_ci_squared,
 )
-from graspkit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
+from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
 def _csfs_df() -> pl.DataFrame:
@@ -83,7 +83,7 @@ def test_v3_coupling_groups_and_selects_csfs_by_block(
     signatures = [[0, 1, 0, 1], [0, 1, 2, 1], [0, 0, 1], [0, 0, 1]]
     block_ids = [0, 0, 0, 1]
     if use_parquet:
-        from rcsfs import convert_csfs, read_csfs
+        from relatom_csf import convert_csfs, read_csfs
 
         fixture = Path(__file__).parent / "fixtures" / "coupling_v3.c"
         text_path = tmp_path / fixture.name

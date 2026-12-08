@@ -13,7 +13,7 @@ from typing import Literal
 
 import numpy as np
 
-from graspkit.data_IO.loaders.radial_analysis_loader import FloatArray, RadialOrbital
+from relatom_kit.data_IO.loaders.radial_analysis_loader import FloatArray, RadialOrbital
 
 Scalar = str | float | int | bool | None
 Row = dict[str, Scalar]
