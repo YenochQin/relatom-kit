@@ -1,9 +1,14 @@
 # Preparing a relatom-kit release
 
-The prepared version is **3.8.4**. Its single source is
+The prepared version is **3.8.5**. Its single source is
 `src/relatom_kit/version.py`; Hatchling reads it through `dynamic = ["version"]`.
 The local build commands below do not upload files or create Git tags.
 The separate manual publishing workflow is described near the end of this guide.
+
+## Changes in 3.8.5
+
+- Trim surrounding whitespace from a pasted Actions run ID before checking
+  that it is a positive integer for a PyPI retry.
 
 ## Changes in 3.8.4
 
@@ -113,8 +118,8 @@ The obsolete `--dev` option is removed; edit the version source deliberately.
 `--clean` removes only matching relatom-kit archives from the selected output
 folder. Unknown files cause an error instead of being deleted.
 
-Output files are `dist/relatom_kit-3.8.4.tar.gz` and
-`dist/relatom_kit-3.8.4-py3-none-any.whl`. An optional `--outdir PATH` selects an
+Output files are `dist/relatom_kit-3.8.5.tar.gz` and
+`dist/relatom_kit-3.8.5-py3-none-any.whl`. An optional `--outdir PATH` selects an
 empty output folder. The shell/batch wrappers select the shared Tools Python.
 
 Equivalent individual checks:
@@ -154,7 +159,7 @@ dispatching the workflow.
 
 1. Review the exact source commit and release changes; rerun the workflow on it.
 2. Confirm PyPI ownership or availability of `relatom-kit` and check the
-   upload history for the 3.8.4 filenames. PyPI reserves filenames even after
+   upload history for the 3.8.5 filenames. PyPI reserves filenames even after
    the files are deleted.
 3. Inspect the actual archives and hashes. Publishing makes their contents
    public even if the Git repository remains private. Repository URLs in the
@@ -177,7 +182,7 @@ completing a build does not start a publication. Its inputs are:
 
 | Input | Default | Purpose |
 | --- | --- | --- |
-| `version` | Required | Package version. For a new build, use the current source version `3.8.4`. |
+| `version` | Required | Package version. For a new build, use the current source version `3.8.5`. |
 | `publish_pypi` | Off | Upload the validated packages to PyPI. |
 | `pypi_attestations` | On | Generate PyPI publishing provenance. This option applies to the PyPI job. |
 | `reuse_pypi_run_id` | Empty | Reuse the validated packages from the specified Actions run for a PyPI-only retry. |
@@ -194,7 +199,7 @@ source version for a new build, and select the destinations you intend to use:
 | Off | On | Build, validate and create a GitHub Release (draft by default). |
 | On | On | Build and validate once, then upload the same files to both destinations. |
 
-A prior dry run is optional. Leave `reuse_pypi_run_id` empty for a new build. The GitHub tag is derived as `v{version}`, for example `v3.8.4`.
+A prior dry run is optional. Leave `reuse_pypi_run_id` empty for a new build. The GitHub tag is derived as `v{version}`, for example `v3.8.5`.
 The `draft` option has no effect when `github_release` is off.
 
 ### One build, two independent destinations

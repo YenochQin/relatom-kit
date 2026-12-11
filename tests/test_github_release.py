@@ -138,11 +138,11 @@ class GitHubReleaseTests(unittest.TestCase):
         self.assertIn("/draft", self.create())
         self.assertEqual(len(self.created), 1)
 
-    def stage_retry(self, output: Path) -> None:
+    def stage_retry(self, output: Path, run_id: str = "123") -> None:
         self.run["status"] = "completed"
         self.run["conclusion"] = "failure"
         with patch.object(release, "gh", side_effect=self.fake_gh):
-            release.stage_pypi_retry(REPO, "123", VERSION, output)
+            release.stage_pypi_retry(REPO, run_id, VERSION, output)
 
     def published_assets(self) -> list[dict[str, str]]:
         return [
@@ -157,6 +157,12 @@ class GitHubReleaseTests(unittest.TestCase):
             self.stage_retry(output)
             self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, self.files)
         self.assertFalse(self.created)
+
+    def test_pypi_retry_accepts_a_pasted_run_id_with_surrounding_whitespace(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "dist"
+            self.stage_retry(output, "\t123 \r\n")
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, self.files)
 
     def test_pypi_retry_rejects_artifact_that_differs_from_github_release(self) -> None:
         assets = self.published_assets()

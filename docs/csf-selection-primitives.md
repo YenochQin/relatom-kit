@@ -1,6 +1,6 @@
 # CI weights, CSF indices and orbital coverage
 
-This guide describes RelAtom Kit 3.8.4.
+This guide describes RelAtom Kit 3.8.5.
 
 The public functions below belong to `relatom_kit.CSFs_processor`. They do not
 depend on ML configuration, PyTorch, scikit-learn or a calculation workflow.

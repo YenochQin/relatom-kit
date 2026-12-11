@@ -168,6 +168,7 @@ def download_prepared_packages(
 
 
 def stage_pypi_retry(repository: str, run_id: str, version: str, output: Path) -> None:
+    run_id = run_id.strip()
     require(re.fullmatch(r"[1-9]\d*", run_id) is not None, "Run ID must be a positive integer.")
     require(not output.exists() and not output.is_symlink(), f"Output already exists: {output}")
     run = api(repository, f"actions/runs/{run_id}")
