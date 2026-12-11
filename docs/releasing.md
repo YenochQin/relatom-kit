@@ -1,9 +1,16 @@
 # Preparing a relatom-kit release
 
-The prepared version is **3.8.3**. Its single source is
+The prepared version is **3.8.4**. Its single source is
 `src/relatom_kit/version.py`; Hatchling reads it through `dynamic = ["version"]`.
 The local build commands below do not upload files or create Git tags.
 The separate manual publishing workflow is described near the end of this guide.
+
+## Changes in 3.8.4
+
+- Reuse a validated release artifact for a PyPI-only retry and check its
+  package digests against an existing GitHub Release.
+- Keep PyPI attestations enabled by default and make them optional for
+  a manual retry during a Sigstore outage.
 
 ## Changes in 3.8.3
 
@@ -106,8 +113,8 @@ The obsolete `--dev` option is removed; edit the version source deliberately.
 `--clean` removes only matching relatom-kit archives from the selected output
 folder. Unknown files cause an error instead of being deleted.
 
-Output files are `dist/relatom_kit-3.8.3.tar.gz` and
-`dist/relatom_kit-3.8.3-py3-none-any.whl`. An optional `--outdir PATH` selects an
+Output files are `dist/relatom_kit-3.8.4.tar.gz` and
+`dist/relatom_kit-3.8.4-py3-none-any.whl`. An optional `--outdir PATH` selects an
 empty output folder. The shell/batch wrappers select the shared Tools Python.
 
 Equivalent individual checks:
@@ -147,7 +154,7 @@ dispatching the workflow.
 
 1. Review the exact source commit and release changes; rerun the workflow on it.
 2. Confirm PyPI ownership or availability of `relatom-kit` and check the
-   upload history for the 3.8.3 filenames. PyPI reserves filenames even after
+   upload history for the 3.8.4 filenames. PyPI reserves filenames even after
    the files are deleted.
 3. Inspect the actual archives and hashes. Publishing makes their contents
    public even if the Git repository remains private. Repository URLs in the
@@ -170,13 +177,15 @@ completing a build does not start a publication. Its inputs are:
 
 | Input | Default | Purpose |
 | --- | --- | --- |
-| `version` | Required | Exact source version, currently `3.8.3`. |
+| `version` | Required | Package version. For a new build, use the current source version `3.8.4`. |
 | `publish_pypi` | Off | Upload the validated packages to PyPI. |
+| `pypi_attestations` | On | Generate PyPI publishing provenance. This option applies to the PyPI job. |
+| `reuse_pypi_run_id` | Empty | Reuse the validated packages from the specified Actions run for a PyPI-only retry. |
 | `github_release` | Off | Create a GitHub Release using the same packages. |
 | `draft` | On | Keep the GitHub Release as a draft; turn off only for formal publication. |
 
 Open **Actions → Publish packages → Run workflow**, select `main`, enter the
-source version, and select the destinations you intend to use:
+source version for a new build, and select the destinations you intend to use:
 
 | PyPI | GitHub Release | Result |
 | --- | --- | --- |
@@ -185,8 +194,7 @@ source version, and select the destinations you intend to use:
 | Off | On | Build, validate and create a GitHub Release (draft by default). |
 | On | On | Build and validate once, then upload the same files to both destinations. |
 
-A prior dry run is optional. No separate workflow, run ID or tag input is
-needed. The GitHub tag is derived as `v{version}`, for example `v3.8.3`.
+A prior dry run is optional. Leave `reuse_pypi_run_id` empty for a new build. The GitHub tag is derived as `v{version}`, for example `v3.8.4`.
 The `draft` option has no effect when `github_release` is off.
 
 ### One build, two independent destinations
@@ -211,6 +219,29 @@ A dry run (both destination options off) does not exercise PyPI authorization.
 PyPI uploads only work for filenames that have not already been used. For a
 new release of modified package contents, update the source version and enter
 that version in the workflow; do not try to overwrite an existing release.
+
+### Retry PyPI with the original packages
+
+When Sigstore Rekor returns an HTTP 5xx during attestation, **Re-run failed
+jobs** uses the original packages and the original attestation setting. If
+Rekor keeps failing, start a new **Publish packages** run from `main` with
+these inputs.
+
+| Input | Value |
+| --- | --- |
+| `version` | The package version from the original run. |
+| `publish_pypi` | On |
+| `github_release` | Off |
+| `pypi_attestations` | Off for this retry during the Sigstore outage. |
+| `reuse_pypi_run_id` | The numeric ID after `/actions/runs/` in the URL of the original run whose `prepare` job succeeded. |
+
+The retry downloads the original run's unexpired **pypi-distributions**
+artifact. It verifies the archive digest, source version, and package
+metadata. If a GitHub Release exists for that version, its distribution
+filenames and SHA-256 digests must match. The build matrix is skipped, so
+the original package bytes are reused. The PyPI job still uses Trusted
+Publishing and validates metadata. Uploads made with attestations off carry
+no PyPI publishing attestation.
 
 ### GitHub Release behavior
 

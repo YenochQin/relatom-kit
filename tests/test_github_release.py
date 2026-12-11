@@ -138,6 +138,48 @@ class GitHubReleaseTests(unittest.TestCase):
         self.assertIn("/draft", self.create())
         self.assertEqual(len(self.created), 1)
 
+    def stage_retry(self, output: Path) -> None:
+        self.run["status"] = "completed"
+        self.run["conclusion"] = "failure"
+        with patch.object(release, "gh", side_effect=self.fake_gh):
+            release.stage_pypi_retry(REPO, "123", VERSION, output)
+
+    def published_assets(self) -> list[dict[str, str]]:
+        return [
+            {"name": name, "digest": f"sha256:{hashlib.sha256(payload).hexdigest()}"}
+            for name, payload in self.files.items()
+        ]
+
+    def test_pypi_retry_stages_identical_bytes_from_a_completed_run(self) -> None:
+        self.releases = [{"tag_name": TAG, "draft": False, "assets": self.published_assets()}]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "dist"
+            self.stage_retry(output)
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, self.files)
+        self.assertFalse(self.created)
+
+    def test_pypi_retry_rejects_artifact_that_differs_from_github_release(self) -> None:
+        assets = self.published_assets()
+        assets[0]["digest"] = "sha256:" + "0" * 64
+        self.releases = [{"tag_name": TAG, "draft": False, "assets": assets}]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "dist"
+            with self.assertRaisesRegex(ValueError, "GitHub Release"):
+                self.stage_retry(output)
+            self.assertFalse(output.exists())
+
+    def test_pypi_retry_rejects_unvalidated_or_expired_artifact(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "dist"
+            self.artifact["expired"] = True
+            with self.assertRaisesRegex(ValueError, "unexpired"):
+                self.stage_retry(output)
+            self.artifact["expired"] = False
+            next(job for job in self.jobs if job["name"] == "prepare")["conclusion"] = "failure"
+            with self.assertRaisesRegex(ValueError, "prepare"):
+                self.stage_retry(output)
+            self.assertFalse(output.exists())
+
     def test_failed_or_untrusted_runs_never_create_release(self) -> None:
         for key, value in [("head_branch", "dev"), ("path", ".github/workflows/other.yml"),
                            ("status", "completed"), ("event", "pull_request"),

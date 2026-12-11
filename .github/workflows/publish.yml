@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Exact package version to publish (3.8.3)"
+        description: "Exact package version to publish (3.8.4)"
         required: true
         type: string
       publish_pypi:
@@ -12,6 +12,14 @@ on:
         required: true
         default: false
         type: boolean
+      pypi_attestations:
+        description: "Generate PyPI attestations (disable only for a Sigstore outage)"
+        default: true
+        type: boolean
+      reuse_pypi_run_id:
+        description: "Original validated run ID for a PyPI-only retry"
+        default: ""
+        type: string
       github_release:
         description: "Create a GitHub Release with the same validated packages"
         required: true
@@ -41,6 +49,9 @@ jobs:
       - name: Check branch and requested version
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+          REUSE_RUN_ID: ${{ inputs.reuse_pypi_run_id }}
+          PUBLISH_PYPI: ${{ inputs.publish_pypi }}
+          CREATE_GITHUB_RELEASE: ${{ inputs.github_release }}
         run: |
           python - <<'PYTHON'
           import os
@@ -48,13 +59,18 @@ jobs:
 
           if os.environ["GITHUB_REF"] != "refs/heads/main":
               raise SystemExit("Run this workflow from main.")
-          expected = runpy.run_path("src/relatom_kit/version.py")["__version__"]
-          if os.environ["RELEASE_VERSION"] != expected:
-              raise SystemExit(f"Requested version must match the source version: {expected}")
-          print(f"Preparing relatom-kit {expected} from {os.environ['GITHUB_SHA']}")
+          if os.environ["REUSE_RUN_ID"]:
+              if os.environ["PUBLISH_PYPI"] != "true" or os.environ["CREATE_GITHUB_RELEASE"] == "true":
+                  raise SystemExit("To reuse an original run, turn on publish_pypi and turn off github_release.")
+          else:
+              expected = runpy.run_path("src/relatom_kit/version.py")["__version__"]
+              if os.environ["RELEASE_VERSION"] != expected:
+                  raise SystemExit(f"Requested version must match the source version: {expected}")
+              print(f"Preparing relatom-kit {expected} from {os.environ['GITHUB_SHA']}")
           PYTHON
 
   build:
+    if: ${{ inputs.reuse_pypi_run_id == '' }}
     name: Build (${{ matrix.os }})
     needs: preflight
     strategy:
@@ -80,25 +96,39 @@ jobs:
           if-no-files-found: error
 
   prepare:
-    needs: build
+    needs: [preflight, build]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && (inputs.reuse_pypi_run_id != '' || needs.build.result == 'success') }}
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
           python-version: "3.15"
       - uses: actions/download-artifact@v7
+        if: ${{ inputs.reuse_pypi_run_id == '' }}
         with:
           pattern: relatom-kit-*
           path: artifacts
           merge-multiple: false
       - name: Install validation tools
         run: python -m pip install 'twine>=6.2'
-      - name: Assemble and validate the complete release
+      - name: Assemble newly built packages
+        if: ${{ inputs.reuse_pypi_run_id == '' }}
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+        run: python scripts/prepare_publish.py --artifacts artifacts --outdir dist --version "$RELEASE_VERSION"
+      - name: Verify and stage packages from the original run
+        if: ${{ inputs.reuse_pypi_run_id != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          REUSE_RUN_ID: ${{ inputs.reuse_pypi_run_id }}
+        run: python -B scripts/github_release.py --version "$RELEASE_VERSION" --reuse-run-id "$REUSE_RUN_ID"
+      - name: Validate the complete release
         run: |
-          python scripts/prepare_publish.py --artifacts artifacts --outdir dist --version "$RELEASE_VERSION"
           python -m twine check --strict dist/*.whl dist/*.tar.gz
           python scripts/check_release.py dist
       - uses: actions/upload-artifact@v6
@@ -126,6 +156,7 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+          attestations: ${{ inputs.pypi_attestations }}
 
   github_release:
     needs: prepare

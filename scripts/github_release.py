@@ -1,4 +1,4 @@
-"""Create a GitHub Release from this run's validated packages, as a draft by default."""
+"""Create a GitHub Release or stage a previous build for a PyPI retry."""
 
 from __future__ import annotations
 
@@ -46,18 +46,13 @@ def require(condition: bool, message: str) -> None:
         raise ValueError(message)
 
 
-def validate_run(
+def validate_build_run(
     run: dict[str, Any], jobs: list[dict[str, Any]], repository: str,
-    expected_sha: str, expected_attempt: int,
 ) -> str:
     require(run["repository"]["full_name"].lower() == repository.lower(), "Wrong repository.")
     require(run["head_repository"]["full_name"].lower() == repository.lower(), "Fork runs are not accepted.")
     require(run["path"] == ".github/workflows/publish.yml", "Use the publish.yml workflow.")
     require(run["event"] == "workflow_dispatch" and run["head_branch"] == "main", "Use a manual main run.")
-    # This job is still running. The independent PyPI job may be running,
-    # skipped or failed; only the shared build/validation prerequisites matter.
-    require(run["status"] == "in_progress", "Use the current, active workflow run.")
-    require(run["run_attempt"] == expected_attempt, "Workflow attempt mismatch.")
     # A retry of only the failed upload job keeps prerequisite results from
     # earlier attempts. Use each job's newest execution across this run.
     latest: dict[str, dict[str, Any]] = {}
@@ -77,7 +72,18 @@ def validate_run(
             f"Expected {name}: success.",
         )
     sha = run["head_sha"]
-    require(re.fullmatch(r"[0-9a-f]{40}", sha) is not None and sha == expected_sha, "Source commit mismatch.")
+    require(re.fullmatch(r"[0-9a-f]{40}", sha) is not None, "Invalid source commit.")
+    return sha
+
+
+def validate_run(
+    run: dict[str, Any], jobs: list[dict[str, Any]], repository: str,
+    expected_sha: str, expected_attempt: int,
+) -> str:
+    require(run["status"] == "in_progress", "Use the current, active workflow run.")
+    require(run["run_attempt"] == expected_attempt, "Workflow attempt mismatch.")
+    sha = validate_build_run(run, jobs, repository)
+    require(sha == expected_sha, "Source commit mismatch.")
     return sha
 
 
@@ -149,6 +155,52 @@ def validate_files(files: list[Path], version: str) -> None:
         require(len(platforms) == 3 and "manylinux_2_28_x86_64" in platforms and "win_amd64" in platforms and any(p.startswith("macosx_") for p in platforms), "Missing native platform wheel.")
 
 
+def download_prepared_packages(
+    repository: str, run_id: str, sha: str,
+) -> tuple[dict[str, Any], bytes]:
+    artifacts = [artifact for page in pages(repository, f"actions/runs/{run_id}/artifacts") for artifact in page["artifacts"] if artifact["name"] == "pypi-distributions"]
+    require(len(artifacts) == 1 and not artifacts[0]["expired"], "Expected one unexpired pypi-distributions artifact.")
+    artifact = artifacts[0]
+    require(artifact["workflow_run"]["head_sha"] == sha, "Artifact source commit mismatch.")
+    data = gh("api", f"repos/{repository}/actions/artifacts/{artifact['id']}/zip")
+    require(artifact.get("digest") == f"sha256:{hashlib.sha256(data).hexdigest()}", "Missing or mismatched artifact SHA-256 digest.")
+    return artifact, data
+
+
+def stage_pypi_retry(repository: str, run_id: str, version: str, output: Path) -> None:
+    require(re.fullmatch(r"[1-9]\d*", run_id) is not None, "Run ID must be a positive integer.")
+    require(not output.exists() and not output.is_symlink(), f"Output already exists: {output}")
+    run = api(repository, f"actions/runs/{run_id}")
+    require(run["status"] == "completed", "The original release run must be complete.")
+    jobs = [job for page in pages(repository, f"actions/runs/{run_id}/jobs?filter=all") for job in page["jobs"]]
+    sha = validate_build_run(run, jobs, repository)
+    require(version == source_version(repository, sha), "Requested version must match the original run.")
+    tag = f"v{version}"
+    validate_tag(repository, tag, sha)
+    artifact, data = download_prepared_packages(repository, run_id, sha)
+    with tempfile.TemporaryDirectory(prefix=".pypi-retry-", dir=output.parent) as temporary:
+        staged = Path(temporary) / "dist"
+        staged.mkdir()
+        files = unpack_artifact(data, staged)
+        validate_files(files, version)
+        for page in pages(repository, "releases"):
+            for release in page:
+                if release["tag_name"] != tag:
+                    continue
+                published = {
+                    asset["name"]: asset.get("digest")
+                    for asset in release["assets"]
+                    if asset["name"].endswith((".whl", ".tar.gz"))
+                }
+                recovered = {
+                    path.name: f"sha256:{hashlib.sha256(path.read_bytes()).hexdigest()}"
+                    for path in files
+                }
+                require(published == recovered, "The original artifact differs from the GitHub Release assets.")
+        staged.rename(output)
+    print(f"Staged {len(files)} original distributions from run {run_id}, artifact {artifact['id']} ({sha}).")
+
+
 def create_release(
     repository: str, run_id: str, version: str, *,
     expected_sha: str, expected_attempt: int, draft: bool = True,
@@ -163,12 +215,7 @@ def create_release(
     releases = [release for page in pages(repository, "releases") for release in page]
     require(not any(release["tag_name"] == tag for release in releases), "A release already exists for this tag; nothing was changed.")
     validate_tag(repository, tag, sha)
-    artifacts = [artifact for page in pages(repository, f"actions/runs/{run_id}/artifacts") for artifact in page["artifacts"] if artifact["name"] == "pypi-distributions"]
-    require(len(artifacts) == 1 and not artifacts[0]["expired"], "Expected one unexpired pypi-distributions artifact.")
-    artifact = artifacts[0]
-    require(artifact["workflow_run"]["head_sha"] == sha, "Artifact source commit mismatch.")
-    data = gh("api", f"repos/{repository}/actions/artifacts/{artifact['id']}/zip")
-    require(artifact.get("digest") == f"sha256:{hashlib.sha256(data).hexdigest()}", "Missing or mismatched artifact SHA-256 digest.")
+    artifact, data = download_prepared_packages(repository, run_id, sha)
     with tempfile.TemporaryDirectory(prefix="github-release-") as temporary:
         directory = Path(temporary)
         files = unpack_artifact(data, directory)
@@ -198,8 +245,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
     parser.add_argument("--draft", choices=("true", "false"), default="true")
+    parser.add_argument("--reuse-run-id")
+    parser.add_argument("--outdir", type=Path, default=Path("dist"))
     args = parser.parse_args()
     require(os.environ.get("GITHUB_REF") == "refs/heads/main", "Run this workflow from main.")
+    if args.reuse_run_id is not None:
+        stage_pypi_retry(os.environ["GITHUB_REPOSITORY"], args.reuse_run_id, args.version, args.outdir)
+        return
     draft = args.draft == "true"
     url = create_release(
         os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"], args.version,
