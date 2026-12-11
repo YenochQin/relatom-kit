@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 import os
 from pathlib import Path
+import re
 import tempfile
 from typing import TextIO, cast
 
@@ -83,47 +84,51 @@ def write_csfs_blocks_to_cfile(
 def csfs_header_path_for_parquet(parquet_path: str | Path) -> Path:
     """Return the sidecar header TOML path for an ``rcsfs``-converted parquet file."""
     parquet_path = Path(parquet_path)
-    return parquet_path.with_name(f"{parquet_path.stem}_header.toml")
+    stem = parquet_path.stem
+    if stem.endswith("_desc"):
+        stem = stem.removesuffix("_desc")
+    else:
+        stem = stem.removesuffix("_descriptors")
+    return parquet_path.with_name(f"{stem}_header.toml")
 
 
 def load_csfs_header_lines(header_path: str | Path) -> list[str]:
-    """Load and validate the 5-line ``[header_info].header_lines`` sidecar.
+    """Build the five CSF text header lines from the ordered orbital arrays.
 
     Args:
-        header_path: Path to the header TOML file (see
-            :func:`csfs_header_path_for_parquet`).
+        header_path: Path to the companion TOML file.
 
     Returns:
-        The 5-line GRASP header.
+        The canonical five-line header for text output.
 
     Raises:
-        FileNotFoundError: If ``header_path`` does not exist.
-        ValueError: If the TOML file is missing ``[header_info].header_lines``
-            or it is not exactly 5 strings.
+        FileNotFoundError: If the TOML file does not exist.
+        ValueError: If ``[csf_info]`` or its orbital arrays are invalid.
     """
     header_path = Path(header_path)
     if not header_path.is_file():
         raise FileNotFoundError(f"CSFs header TOML 文件不存在: {header_path}")
 
     header = cast(dict[str, object], rtoml.load(header_path))
+    csf_info = header.get("csf_info")
+    if not isinstance(csf_info, dict):
+        raise ValueError(f"header TOML 缺少 [csf_info]: {header_path}")
+    csf_info = cast(dict[str, object], csf_info)
 
-    raw_header_info = header.get("header_info")
-    if not isinstance(raw_header_info, dict):
-        raise ValueError(f"header TOML 缺少 [header_info]: {header_path}")
-    header_info = cast(dict[str, object], raw_header_info)
-
-    raw_header_lines = header_info.get("header_lines")
-    if not isinstance(raw_header_lines, list):
-        raise ValueError(f"header TOML 缺少 header_info.header_lines: {header_path}")
-
-    header_lines: list[str] = []
-    for line in cast(list[object], raw_header_lines):
-        if not isinstance(line, str):
-            raise ValueError(
-                f"header TOML 缺少 header_info.header_lines: {header_path}"
-            )
-        header_lines.append(line)
-
-    if len(header_lines) != CSF_HEADER_LINE_COUNT:
-        raise ValueError(f"CSFs header 必须是 5 行: {header_path}")
-    return header_lines
+    orbital_lines: list[str] = []
+    for key in ("inactive_core", "peel_subshells"):
+        orbitals = csf_info.get(key)
+        if not isinstance(orbitals, list):
+            raise ValueError(f"csf_info.{key} 必须是轨道数组: {header_path}")
+        fields: list[str] = []
+        for label in cast(list[object], orbitals):
+            if not isinstance(label, str) or not re.fullmatch(
+                r"[1-9][0-9]*[spdfghiklmn]-?", label
+            ):
+                raise ValueError(
+                    f"csf_info.{key} 包含无效轨道标签 {label!r}: {header_path}"
+                )
+            fields.append(f"{label:>5}" if label.endswith("-") else f"{label:>4} ")
+        orbital_lines.append("".join(fields).rstrip())
+    core, peel = orbital_lines
+    return ["Core subshells:", core, "Peel subshells:", peel, "CSF(s):"]

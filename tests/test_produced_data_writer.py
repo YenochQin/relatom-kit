@@ -29,10 +29,7 @@ def test_write_csfs_blocks_to_cfile_writes_all_blocks_with_separator(
     write_csfs_blocks_to_cfile(header, [block_a, block_b], output_file)
 
     assert output_file.read_text(encoding="utf-8") == (
-        "h1\nh2\nh3\nh4\nh5\n"
-        "a1\na2\na3\n"
-        " *\n"
-        "b1\nb2\nb3\n"
+        "h1\nh2\nh3\nh4\nh5\na1\na2\na3\n *\nb1\nb2\nb3\n"
     )
 
 
@@ -83,20 +80,48 @@ def test_raw_legacy_writer_names_are_not_public() -> None:
     assert not hasattr(data_io, "write_CSFs_pl_to_cfile")
 
 
-def test_csfs_header_path_for_parquet_derives_sidecar_name(tmp_path: Path) -> None:
-    parquet_path = tmp_path / "raw.parquet"
+@pytest.mark.parametrize(
+    "filename", ["raw.parquet", "raw_desc.parquet", "raw_descriptors.parquet"]
+)
+def test_csfs_header_path_for_parquet_derives_sidecar_name(
+    tmp_path: Path, filename: str
+) -> None:
+    assert (
+        csfs_header_path_for_parquet(tmp_path / filename)
+        == tmp_path / "raw_header.toml"
+    )
 
-    assert csfs_header_path_for_parquet(parquet_path) == tmp_path / "raw_header.toml"
 
-
-def test_load_csfs_header_lines_reads_valid_sidecar(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("core", "peel", "core_line", "peel_line"),
+    [
+        (["1s", "2s"], ["3s", "3p-", "3p"], "  1s   2s", "  3s   3p-  3p"),
+        ([], ["2p-", "2p"], "", "  2p-  2p"),
+        (["1s"], [], "  1s", ""),
+    ],
+)
+def test_load_csfs_header_lines_reconstructs_text_header(
+    tmp_path: Path, core: list[str], peel: list[str], core_line: str, peel_line: str
+) -> None:
     header_path = tmp_path / "raw_header.toml"
     rtoml.dump(
-        {"header_info": {"header_lines": ["h1", "h2", "h3", "h4", "h5"]}},
+        {
+            "csf_info": {
+                "inactive_core": core,
+                "peel_subshells": peel,
+                "electron_count": 4,
+            }
+        },
         header_path,
     )
 
-    assert load_csfs_header_lines(header_path) == ["h1", "h2", "h3", "h4", "h5"]
+    assert load_csfs_header_lines(header_path) == [
+        "Core subshells:",
+        core_line,
+        "Peel subshells:",
+        peel_line,
+        "CSF(s):",
+    ]
 
 
 def test_load_csfs_header_lines_rejects_missing_file(tmp_path: Path) -> None:
@@ -104,28 +129,28 @@ def test_load_csfs_header_lines_rejects_missing_file(tmp_path: Path) -> None:
         load_csfs_header_lines(tmp_path / "missing_header.toml")
 
 
-def test_load_csfs_header_lines_rejects_missing_header_info(tmp_path: Path) -> None:
-    header_path = tmp_path / "bad_header.toml"
-    rtoml.dump({"other": {}}, header_path)
-
-    with pytest.raises(ValueError, match="header_info"):
-        load_csfs_header_lines(header_path)
-
-
-def test_load_csfs_header_lines_rejects_wrong_line_count(tmp_path: Path) -> None:
-    header_path = tmp_path / "bad_header.toml"
-    rtoml.dump({"header_info": {"header_lines": ["h1", "h2"]}}, header_path)
-
-    with pytest.raises(ValueError, match="5 行"):
-        load_csfs_header_lines(header_path)
-
-
-def test_load_csfs_header_lines_rejects_non_string_line(tmp_path: Path) -> None:
+def test_load_csfs_header_lines_rejects_old_sidecar(tmp_path: Path) -> None:
     header_path = tmp_path / "bad_header.toml"
     rtoml.dump(
-        {"header_info": {"header_lines": ["h1", "h2", "h3", "h4", 5]}},
-        header_path,
+        {"header_info": {"header_lines": ["h1", "h2", "h3", "h4", "h5"]}}, header_path
     )
+    with pytest.raises(ValueError, match="csf_info"):
+        load_csfs_header_lines(header_path)
 
-    with pytest.raises(ValueError, match="header_lines"):
+
+@pytest.mark.parametrize(
+    "csf_info",
+    [
+        {"inactive_core": []},
+        {"inactive_core": [], "peel_subshells": "2s"},
+        {"inactive_core": [], "peel_subshells": [2]},
+        {"inactive_core": [], "peel_subshells": ["2s 3s"]},
+    ],
+)
+def test_load_csfs_header_lines_rejects_invalid_orbitals(
+    tmp_path: Path, csf_info: dict[str, object]
+) -> None:
+    header_path = tmp_path / "bad_header.toml"
+    rtoml.dump({"csf_info": csf_info}, header_path)
+    with pytest.raises(ValueError, match=r"csf_info\.peel_subshells"):
         load_csfs_header_lines(header_path)
