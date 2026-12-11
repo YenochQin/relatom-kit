@@ -18,13 +18,13 @@ and includes plotting tools for atomic structure and spectroscopy.
   quantum-number helpers.
 - `relatom_kit.plot`: plotting and publication-style helpers.
 
-Version 3.8.2 moves the Python API to `relatom_kit`. See the
-[release notes](docs/releasing.md#changes-in-382)
+Version 3.8.3 reads the structured CSF TOML header. See the
+[release notes](docs/releasing.md#changes-in-383)
 and the [CSF processing primitives](docs/csf-selection-primitives.md).
 
 ## Installation
 
-Use this source checkout for 3.8.2 until the package is published.
+Use this source checkout for 3.8.3 until it is available on PyPI.
 
 Install [relatom-kit from PyPI](https://pypi.org/project/relatom-kit/)
 with Python 3.15 or newer. The distribution name is `relatom-kit`;
@@ -46,7 +46,7 @@ For an existing uv project using Python 3.15 or newer, run `uv add 'relatom-kit>
 in its directory. This records the dependency in `pyproject.toml`, updates
 `uv.lock`, and installs it in the project's `.venv`. Use `uv run python analysis.py`
 to run your own analysis script; manual environment activation is not required.
-After 3.8.2 is available on the package index, pin it with `uv add "relatom-kit==3.8.2"`.
+After 3.8.3 is available on the package index, pin it with `uv add "relatom-kit==3.8.3"`.
 
 You can also add the dependency to an existing `pyproject.toml` manually:
 
@@ -56,7 +56,7 @@ name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "relatom-kit==3.8.2",
+    "relatom-kit==3.8.3",
 ]
 ```
 
