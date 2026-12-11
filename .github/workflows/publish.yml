@@ -139,7 +139,7 @@ jobs:
 
   publish_pypi:
     needs: prepare
-    if: ${{ inputs.publish_pypi && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && inputs.publish_pypi && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     environment:
       name: pypi
