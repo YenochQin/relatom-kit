@@ -9,8 +9,8 @@ if str(SRC) not in sys.path:
 
 from relatom_kit.data_IO.loaders.lsj_comp_loader import (  # noqa: E402
     CompositionUnit,
-    LSJCompLoader,
     LevelComposition,
+    LSJCompLoader,
 )
 
 

@@ -4,19 +4,19 @@ from __future__ import annotations
 
 import base64
 import copy
-from contextlib import redirect_stdout
 import hashlib
 import importlib.util
 import io
 import json
-from pathlib import Path
 import os
 import sys
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
 import zipfile
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location(
     "github_release", Path(__file__).resolve().parents[1] / "scripts/github_release.py"
@@ -34,10 +34,15 @@ TAG = f"v{VERSION}"
 def distributions() -> dict[str, bytes]:
     prefix = f"{release.PACKAGE.replace('-', '_')}-{VERSION}"
     metadata = f"Name: {release.PACKAGE}\nVersion: {VERSION}\n".encode()
-    tags = (["py3-none-any"] if release.PACKAGE == "relatom-kit" else [
-        "cp314-cp314-manylinux_2_28_x86_64", "cp314-cp314-win_amd64",
-        "cp314-cp314-macosx_11_0_arm64",
-    ])
+    tags = (
+        ["py3-none-any"]
+        if release.PACKAGE == "relatom-kit"
+        else [
+            "cp314-cp314-manylinux_2_28_x86_64",
+            "cp314-cp314-win_amd64",
+            "cp314-cp314-macosx_11_0_arm64",
+        ]
+    )
     files = {}
     for tag in tags:
         stream = io.BytesIO()
@@ -56,13 +61,19 @@ def distributions() -> dict[str, bytes]:
 class GitHubReleaseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.run = {
-            "repository": {"full_name": REPO}, "head_repository": {"full_name": REPO},
-            "path": ".github/workflows/publish.yml", "event": "workflow_dispatch",
-            "head_branch": "main", "status": "in_progress", "conclusion": None,
-            "head_sha": SHA, "run_attempt": 2,
+            "repository": {"full_name": REPO},
+            "head_repository": {"full_name": REPO},
+            "path": ".github/workflows/publish.yml",
+            "event": "workflow_dispatch",
+            "head_branch": "main",
+            "status": "in_progress",
+            "conclusion": None,
+            "head_sha": SHA,
+            "run_attempt": 2,
         }
         self.jobs = [
-            {"name": name, "conclusion": result} for name, result in [
+            {"name": name, "conclusion": result}
+            for name, result in [
                 ("preflight", "success"),
                 ("Build (ubuntu-24.04)", "success"),
                 ("Build (windows-2022)", "success"),
@@ -81,7 +92,9 @@ class GitHubReleaseTests(unittest.TestCase):
                 artifact.writestr(name, data)
         self.archive = stream.getvalue()
         self.artifact = {
-            "id": 99, "name": "pypi-distributions", "expired": False,
+            "id": 99,
+            "name": "pypi-distributions",
+            "expired": False,
             "workflow_run": {"head_sha": SHA},
             "digest": f"sha256:{hashlib.sha256(self.archive).hexdigest()}",
         }
@@ -97,13 +110,21 @@ class GitHubReleaseTests(unittest.TestCase):
             self.assertEqual("--draft" in args, self.expected_draft)
             self.assertEqual(args[args.index("--target") + 1], SHA)
             self.assertEqual(args[2], TAG)
-            assets = args[3:args.index("--repo")]
-            self.assertEqual({Path(p).name for p in assets}, set(self.files) | {"SHA256SUMS"})
+            assets = args[3 : args.index("--repo")]
+            self.assertEqual(
+                {Path(p).name for p in assets}, set(self.files) | {"SHA256SUMS"}
+            )
             for path in assets:
                 if Path(path).name in self.files:
-                    self.assertEqual(Path(path).read_bytes(), self.files[Path(path).name])
+                    self.assertEqual(
+                        Path(path).read_bytes(), self.files[Path(path).name]
+                    )
             self.assertIn(SHA, Path(args[args.index("--notes-file") + 1]).read_text())
-            return ("https://github.com/owner/project/releases/draft" if self.expected_draft else f"https://github.com/owner/project/releases/tag/{TAG}").encode()
+            return (
+                "https://github.com/owner/project/releases/draft"
+                if self.expected_draft
+                else f"https://github.com/owner/project/releases/tag/{TAG}"
+            ).encode()
         endpoint = args[-1].removeprefix(f"repos/{REPO}/")
         if endpoint == "actions/artifacts/99/zip":
             return self.archive
@@ -121,7 +142,11 @@ class GitHubReleaseTests(unittest.TestCase):
             result = {"object": {"type": "commit", "sha": SHA}}
         elif endpoint.startswith("contents/"):
             version = "2.0.0" if self.bad_source_version else VERSION
-            source = (f'__version__ = "{version}"' if release.PACKAGE == "relatom-kit" else f'[package]\nversion = "{version}"')
+            source = (
+                f'__version__ = "{version}"'
+                if release.PACKAGE == "relatom-kit"
+                else f'[package]\nversion = "{version}"'
+            )
             result = {"content": base64.b64encode(source.encode()).decode()}
         else:
             raise AssertionError(f"Unexpected endpoint: {endpoint}")
@@ -130,7 +155,11 @@ class GitHubReleaseTests(unittest.TestCase):
     def create(self, version: str = VERSION, *, draft: bool = True) -> str:
         with patch.object(release, "gh", side_effect=self.fake_gh):
             return release.create_release(
-                REPO, "123", version, expected_sha=SHA, expected_attempt=2,
+                REPO,
+                "123",
+                version,
+                expected_sha=SHA,
+                expected_attempt=2,
                 draft=draft,
             )
 
@@ -151,18 +180,26 @@ class GitHubReleaseTests(unittest.TestCase):
         ]
 
     def test_pypi_retry_stages_identical_bytes_from_a_completed_run(self) -> None:
-        self.releases = [{"tag_name": TAG, "draft": False, "assets": self.published_assets()}]
+        self.releases = [
+            {"tag_name": TAG, "draft": False, "assets": self.published_assets()}
+        ]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dist"
             self.stage_retry(output)
-            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, self.files)
+            self.assertEqual(
+                {p.name: p.read_bytes() for p in output.iterdir()}, self.files
+            )
         self.assertFalse(self.created)
 
-    def test_pypi_retry_accepts_a_pasted_run_id_with_surrounding_whitespace(self) -> None:
+    def test_pypi_retry_accepts_a_pasted_run_id_with_surrounding_whitespace(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "dist"
             self.stage_retry(output, "\t123 \r\n")
-            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, self.files)
+            self.assertEqual(
+                {p.name: p.read_bytes() for p in output.iterdir()}, self.files
+            )
 
     def test_pypi_retry_rejects_artifact_that_differs_from_github_release(self) -> None:
         assets = self.published_assets()
@@ -181,15 +218,21 @@ class GitHubReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unexpired"):
                 self.stage_retry(output)
             self.artifact["expired"] = False
-            next(job for job in self.jobs if job["name"] == "prepare")["conclusion"] = "failure"
+            next(job for job in self.jobs if job["name"] == "prepare")["conclusion"] = (
+                "failure"
+            )
             with self.assertRaisesRegex(ValueError, "prepare"):
                 self.stage_retry(output)
             self.assertFalse(output.exists())
 
     def test_failed_or_untrusted_runs_never_create_release(self) -> None:
-        for key, value in [("head_branch", "dev"), ("path", ".github/workflows/other.yml"),
-                           ("status", "completed"), ("event", "pull_request"),
-                           ("head_repository", {"full_name": "fork/project"})]:
+        for key, value in [
+            ("head_branch", "dev"),
+            ("path", ".github/workflows/other.yml"),
+            ("status", "completed"),
+            ("event", "pull_request"),
+            ("head_repository", {"full_name": "fork/project"}),
+        ]:
             with self.subTest(key=key):
                 original = copy.deepcopy(self.run)
                 self.run[key] = value
@@ -201,18 +244,25 @@ class GitHubReleaseTests(unittest.TestCase):
     def test_pypi_job_result_does_not_block_github_release(self) -> None:
         for state in ("skipped", "success", "failure", None):
             with self.subTest(pypi_state=state):
-                next(job for job in self.jobs if job["name"] == "publish_pypi")["conclusion"] = state
+                next(job for job in self.jobs if job["name"] == "publish_pypi")[
+                    "conclusion"
+                ] = state
                 self.create()
         self.assertEqual(len(self.created), 4)
 
     def test_incomplete_prerequisites_are_rejected(self) -> None:
         for name in (
-            "preflight", "prepare", "Build (ubuntu-24.04)",
-            "Build (windows-2022)", "Build (macos-15)",
+            "preflight",
+            "prepare",
+            "Build (ubuntu-24.04)",
+            "Build (windows-2022)",
+            "Build (macos-15)",
         ):
             with self.subTest(name=name):
                 original = copy.deepcopy(self.jobs)
-                next(job for job in self.jobs if job["name"] == name)["conclusion"] = "failure"
+                next(job for job in self.jobs if job["name"] == name)["conclusion"] = (
+                    "failure"
+                )
                 with self.assertRaises(ValueError) as error:
                     self.create()
                 self.assertIn(name, str(error.exception))
@@ -224,7 +274,9 @@ class GitHubReleaseTests(unittest.TestCase):
         # the upload is retried in the current attempt.
         for job in self.jobs:
             job["run_attempt"] = 1
-        self.jobs.append({"name": "github_release", "id": 100, "run_attempt": 2, "conclusion": None})
+        self.jobs.append(
+            {"name": "github_release", "id": 100, "run_attempt": 2, "conclusion": None}
+        )
         self.create()
         self.assertEqual(len(self.created), 1)
 
@@ -251,17 +303,40 @@ class GitHubReleaseTests(unittest.TestCase):
 
     def test_cli_uses_current_run_and_defaults_to_draft(self) -> None:
         env = {
-            "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": REPO,
-            "GITHUB_RUN_ID": "123", "GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "2",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_REPOSITORY": REPO,
+            "GITHUB_RUN_ID": "123",
+            "GITHUB_SHA": SHA,
+            "GITHUB_RUN_ATTEMPT": "2",
         }
         for extra, expected in (([], True), (["--draft", "false"], False)):
             with self.subTest(arguments=extra):
-                with patch.dict(os.environ, env, clear=True), patch.object(sys, "argv", ["github_release.py", "--version", VERSION, *extra]), patch.object(release, "create_release", return_value="release-url") as create, redirect_stdout(io.StringIO()):
+                with (
+                    patch.dict(os.environ, env, clear=True),
+                    patch.object(
+                        sys, "argv", ["github_release.py", "--version", VERSION, *extra]
+                    ),
+                    patch.object(
+                        release, "create_release", return_value="release-url"
+                    ) as create,
+                    redirect_stdout(io.StringIO()),
+                ):
                     release.main()
-                create.assert_called_once_with(REPO, "123", VERSION, expected_sha=SHA, expected_attempt=2, draft=expected)
+                create.assert_called_once_with(
+                    REPO,
+                    "123",
+                    VERSION,
+                    expected_sha=SHA,
+                    expected_attempt=2,
+                    draft=expected,
+                )
 
     def test_expired_tampered_or_wrong_commit_artifacts_are_rejected(self) -> None:
-        for key, value in [("expired", True), ("digest", "sha256:wrong"), ("workflow_run", {"head_sha": "b" * 40})]:
+        for key, value in [
+            ("expired", True),
+            ("digest", "sha256:wrong"),
+            ("workflow_run", {"head_sha": "b" * 40}),
+        ]:
             with self.subTest(key=key):
                 original = copy.deepcopy(self.artifact)
                 self.artifact[key] = value
@@ -277,7 +352,9 @@ class GitHubReleaseTests(unittest.TestCase):
         self.assertFalse(self.created)
 
     def test_existing_wrong_tag_is_rejected(self) -> None:
-        self.refs = [{"ref": f"refs/tags/{TAG}", "object": {"type": "commit", "sha": "b" * 40}}]
+        self.refs = [
+            {"ref": f"refs/tags/{TAG}", "object": {"type": "commit", "sha": "b" * 40}}
+        ]
         with self.assertRaisesRegex(ValueError, "different commit"):
             self.create()
         self.assertFalse(self.created)
@@ -285,7 +362,9 @@ class GitHubReleaseTests(unittest.TestCase):
     def test_matching_lightweight_and_annotated_tags_are_accepted(self) -> None:
         for kind in ("commit", "tag"):
             with self.subTest(kind=kind):
-                self.refs = [{"ref": f"refs/tags/{TAG}", "object": {"type": kind, "sha": SHA}}]
+                self.refs = [
+                    {"ref": f"refs/tags/{TAG}", "object": {"type": kind, "sha": SHA}}
+                ]
                 self.create()
 
     def test_tag_must_match_historical_source_version(self) -> None:
@@ -310,7 +389,10 @@ class GitHubReleaseTests(unittest.TestCase):
             files = release.unpack_artifact(self.archive, Path(temporary))
             wheel = next(p for p in files if p.suffix == ".whl")
             with zipfile.ZipFile(wheel, "w") as archive:
-                archive.writestr("package.dist-info/METADATA", "Name: wrong-package\nVersion: 1.2.3\n")
+                archive.writestr(
+                    "package.dist-info/METADATA",
+                    "Name: wrong-package\nVersion: 1.2.3\n",
+                )
             with self.assertRaisesRegex(ValueError, "metadata"):
                 release.validate_files(files, VERSION)
 

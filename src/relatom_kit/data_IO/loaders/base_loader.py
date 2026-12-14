@@ -13,7 +13,7 @@ class BaseLoader(ABC, Generic[T]):
     使用泛型 T 指定 load() 方法的返回类型。
     """
 
-    def __init__(self, file_path: str | Path):
+    def __init__(self, file_path: str | Path) -> None:
         """初始化加载器
 
         Args:

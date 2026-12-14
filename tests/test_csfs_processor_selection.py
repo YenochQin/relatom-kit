@@ -2,7 +2,6 @@ import numpy as np
 import pytest
 
 import relatom_kit.CSFs_processor as csfs_processor
-
 from relatom_kit.CSFs_processor.selection import (
     random_choose_csfs,
     rmix_cumulative_selected_row_idxs,
@@ -19,6 +18,8 @@ def test_sort_csfs_by_mix_coefficient_names_coefficient_cutoff_explicitly() -> N
     )
 
     assert result == [["csf1"]]
+
+
 from relatom_kit.grasp_data_extractor.rmix_data_processor import RmixCiSquaredData
 
 
@@ -49,9 +50,7 @@ def test_sort_csfs_by_mix_coefficient_rejects_empty_block() -> None:
 
 def test_sort_csfs_by_mix_coefficient_rejects_length_mismatch() -> None:
     with pytest.raises(ValueError, match="长度必须"):
-        sort_csfs_by_mix_coefficient(
-            [["csf0"], ["csf1"]], np.array([0.1, 0.2, 0.3])
-        )
+        sort_csfs_by_mix_coefficient([["csf0"], ["csf1"]], np.array([0.1, 0.2, 0.3]))
 
 
 def test_select_csf_indices_names_ci_squared_cutoff_explicitly() -> None:

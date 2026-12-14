@@ -29,8 +29,9 @@ Run affected tests here. This example covers the energy loader.
 ```fish
 source ../relatom-workflows/.venv/bin/activate.fish
 python -m pytest tests/test_energy_file_loader.py
-ruff check src/ tests/
-basedpyright src/
+ruff check
+ruff format --check
+ty check
 ```
 
 Use Python 3.15-compatible public type hints, `pathlib.Path` and the settings in

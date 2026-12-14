@@ -59,13 +59,11 @@ def test_format_energy_configurations_can_merge_configuration_and_lsj() -> None:
     assert result["LSJ"].to_list() == [r"$^{4}\mathrm{F}$", ""]
 
 
-def test_format_energy_configurations_wraps_merged_multishell_output_in_math_mode() -> None:
+def test_format_energy_configurations_wraps_merged_multishell_output_in_math_mode() -> (
+    None
+):
     energy_df = pl.DataFrame(
-        {
-            "configuration_raw": [
-                "5s(2).4d(10)1S0_1S.5p(6).6s(2).4f(7)8S0_8S.5d_9D"
-            ]
-        }
+        {"configuration_raw": ["5s(2).4d(10)1S0_1S.5p(6).6s(2).4f(7)8S0_8S.5d_9D"]}
     )
 
     result = format_energy_configurations(energy_df, merge_output=True)
@@ -103,7 +101,9 @@ def test_iterative_levels_collection_preserves_unmatched_levels(tmp_path: Path) 
     )
 
     assert merged.select("Pos", "J", "Parity").rows() == [
-        ("1", "0", "+"), ("2", "0", "+"), ("3", "0", "+")
+        ("1", "0", "+"),
+        ("2", "0", "+"),
+        ("3", "0", "+"),
     ]
     assert merged["EnergyLevel_A"].to_list() == [0.0, 20.0, 0.0]
     assert merged["EnergyLevel_B"].to_list() == [0.0, 25.0, 50.0]
@@ -113,7 +113,7 @@ def test_iterative_levels_collection_preserves_unmatched_levels(tmp_path: Path) 
 
 def test_format_configuration_rejects_non_string_input() -> None:
     with pytest.raises(TypeError, match="temp_configuration must be a string"):
-        format_configuration(None)  # type: ignore[arg-type]
+        format_configuration(None)  # ty: ignore[invalid-argument-type]
 
     with pytest.raises(TypeError, match="temp_configuration must be a string"):
         format_configuration(123)

@@ -5,7 +5,6 @@ import numpy as np
 import pytest
 
 from relatom_kit.data_IO.loaders.mix_coef_loader import MixCoefLoader
-
 from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 
@@ -145,7 +144,9 @@ def test_print_mix_coef_levels_uses_block_j_values(
             return None
 
     monkeypatch.setattr("relatom_kit.data_IO.loaders.mix_coef_loader.Table", DummyTable)
-    monkeypatch.setattr("relatom_kit.data_IO.loaders.mix_coef_loader.Console", DummyConsole)
+    monkeypatch.setattr(
+        "relatom_kit.data_IO.loaders.mix_coef_loader.Console", DummyConsole
+    )
 
     data = MixCoefficientData(
         blocks=[

@@ -22,10 +22,7 @@ def preserve_relatom_kit_modules() -> None:
     }
     yield
     for module_name in list(sys.modules):
-        if (
-            module_name == "relatom_kit"
-            or module_name.startswith("relatom_kit.")
-        ):
+        if module_name == "relatom_kit" or module_name.startswith("relatom_kit."):
             sys.modules.pop(module_name, None)
     sys.modules.update(saved_modules)
 
@@ -34,9 +31,7 @@ def _run_python(code: str) -> dict[str, object]:
     env = os.environ.copy()
     existing_pythonpath = env.get("PYTHONPATH")
     env["PYTHONPATH"] = (
-        f"{SRC}{os.pathsep}{existing_pythonpath}"
-        if existing_pythonpath
-        else str(SRC)
+        f"{SRC}{os.pathsep}{existing_pythonpath}" if existing_pythonpath else str(SRC)
     )
 
     result = subprocess.run(
@@ -52,10 +47,7 @@ def _run_python(code: str) -> dict[str, object]:
 
 def _clear_relatom_kit_modules() -> None:
     for module_name in list(sys.modules):
-        if (
-            module_name == "relatom_kit"
-            or module_name.startswith("relatom_kit.")
-        ):
+        if module_name == "relatom_kit" or module_name.startswith("relatom_kit."):
             sys.modules.pop(module_name, None)
 
 

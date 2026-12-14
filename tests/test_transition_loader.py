@@ -35,9 +35,9 @@ header 4
     assert df.schema["lower_energy"] == pl.String
     assert df["upper_energy"].to_list() == ["-11255.1234567"]
     assert df["lower_energy"].to_list() == ["-11257.5967049"]
-    assert df.select("energy", "wavelength_vacuum_angstrom", "wavelength_air_angstrom").row(0) == (
-        12462.51, 8024.06, 8023.23
-    )
+    assert df.select(
+        "energy", "wavelength_vacuum_angstrom", "wavelength_air_angstrom"
+    ).row(0) == (12462.51, 8024.06, 8023.23)
 
     for suffix in (
         ".ci.transition.lsj",
@@ -53,7 +53,9 @@ header 4
     ]
 
 
-def test_scan_keeps_legacy_only_pairs_and_falls_back_to_main_report(tmp_path: Path) -> None:
+def test_scan_keeps_legacy_only_pairs_and_falls_back_to_main_report(
+    tmp_path: Path,
+) -> None:
     native = tmp_path / "first.second.mcdhf.transition"
     legacy = tmp_path / "third.fourth.t"
     previous_suite = tmp_path / "fifth.sixth.mcdhf.transition.txt"
@@ -81,10 +83,12 @@ def test_main_report_reads_same_state_rows(tmp_path: Path) -> None:
         " Lev  J P        Lev  J P       E (Kays)       A (s-1)           gf            S\n"
         " f    1    3 +   f    1    4 +   1379.17 M   6.81481D-02   3.75987D-07   6.74154D+00\n"
     )
-    rows = TransitionLoader(tmp_path, calculation_type="rmcdhf", load_ct_lsj=True).to_dataframe()
-    assert rows.select("upper_file", "lower_file", "energy", "transition_type").row(0) == (
-        "f", "f", 1379.17, "M1"
-    )
+    rows = TransitionLoader(
+        tmp_path, calculation_type="rmcdhf", load_ct_lsj=True
+    ).to_dataframe()
+    assert rows.select("upper_file", "lower_file", "energy", "transition_type").row(
+        0
+    ) == ("f", "f", 1379.17, "M1")
     assert rows["wavelength_vacuum_angstrom"].to_list() == [None]
 
 
@@ -94,11 +98,13 @@ def test_spectral_columns_with_and_without_phase_elements(tmp_path: Path) -> Non
         report.write_text(
             " Magnetic 2**( 1)-pole transitions\n =====\n\n Upper       Lower\n"
             " Lev J P   Lev J P   dE (cm^-1)    A (s^-1)   gf   S"
-            + ("   M" if element else "") + "   Vac. wavelength (Angstrom)\n"
+            + ("   M" if element else "")
+            + "   Vac. wavelength (Angstrom)\n"
             " f2 1 3/2 - f1 1 1/2 -  2.5550E-005 M  1.50D-25  1.38D-15  1.33D+00"
-            + element + "  3.9139E+012\n"
+            + element
+            + "  3.9139E+012\n"
         )
         table = TransitionLoader(report).to_dataframe()
-        assert table.select("energy", "wavelength_vacuum_angstrom", "transition_rate_C").row(0) == (
-            2.5550e-5, 3.9139e12, 1.50e-25
-        )
+        assert table.select(
+            "energy", "wavelength_vacuum_angstrom", "transition_rate_C"
+        ).row(0) == (2.5550e-5, 3.9139e12, 1.50e-25)

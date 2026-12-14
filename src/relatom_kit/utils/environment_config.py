@@ -232,6 +232,7 @@ class EnvironmentConfig:
 # 全局环境配置实例
 _env_config: EnvironmentConfig | None = None
 
+
 def get_environment_config() -> EnvironmentConfig:
     """Return the process-wide EnvironmentConfig singleton.
 

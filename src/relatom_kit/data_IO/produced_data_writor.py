@@ -3,11 +3,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
 import os
-from pathlib import Path
 import re
 import tempfile
+from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import TextIO, cast
 
 import polars as pl

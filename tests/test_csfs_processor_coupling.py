@@ -427,7 +427,7 @@ def test_collect_coupling_groups_rejects_invalid_coupling_level(
     bad_level: object,
 ) -> None:
     with pytest.raises(ValueError, match="正整数"):
-        collect_coupling_groups(_csfs_df(), coupling_level=bad_level)  # type: ignore[arg-type]
+        collect_coupling_groups(_csfs_df(), coupling_level=bad_level)  # ty: ignore[invalid-argument-type]
 
 
 def test_summarize_coupling_ci_squared_returns_long_polars_summary() -> None:

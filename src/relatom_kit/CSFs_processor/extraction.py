@@ -16,7 +16,6 @@ from .validation import (
     validate_output_path_disjoint,
 )
 
-
 _CSF_ROW_COLUMNS = ("line1", "line2", "line3")
 
 

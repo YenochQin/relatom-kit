@@ -8,11 +8,11 @@ historical pairing: legacy mixing files contain no CSF-content digest.
 
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-import math
-import re
 from typing import cast
 
 import numpy as np

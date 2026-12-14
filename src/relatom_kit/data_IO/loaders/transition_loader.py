@@ -54,7 +54,7 @@ class TransitionFileScan:
             )
 
         stem_suffix, legacy_suffix = _REPORT_NAMES[calculation_type]
-        for lsj_suffix in ((".lsj", "") if load_ct_lsj else ("", ".lsj")):
+        for lsj_suffix in (".lsj", "") if load_ct_lsj else ("", ".lsj"):
             by_pair: dict[str, Path] = {}
             report_suffix = stem_suffix + lsj_suffix
             for suffix in (
@@ -122,9 +122,19 @@ def _parse_transition_first_line(line: str) -> dict[str, str]:
 
     # 解构赋值（index 9 是规范标识，用 _ 忽略）
     (
-        upper_file, upper_pos, upper_j, upper_parity,
-        lower_file, lower_pos, lower_j, lower_parity,
-        energy, _, transition_rate, gf, line_strength
+        upper_file,
+        upper_pos,
+        upper_j,
+        upper_parity,
+        lower_file,
+        lower_pos,
+        lower_j,
+        lower_parity,
+        energy,
+        _,
+        transition_rate,
+        gf,
+        line_strength,
     ) = p[:13]
 
     return {
@@ -261,19 +271,31 @@ def _parse_level_line(line: str) -> dict[str, str]:
     # negative energies can directly follow the angular momentum.
     parts = line.split()
     if len(parts) >= 2 and parts[0].isdecimal():
-        return {"double_J": parts[0], "energy": parts[1], "configuration": " ".join(parts[2:])}
+        return {
+            "double_J": parts[0],
+            "energy": parts[1],
+            "configuration": " ".join(parts[2:]),
+        }
     if not parts or "-" not in parts[0]:
         raise ValueError(f"Invalid LSJ level record: {line}")
     double_j, energy = parts[0].split("-", 1)
-    return {"double_J": double_j, "energy": f"-{energy}", "configuration": " ".join(parts[1:])}
+    return {
+        "double_J": double_j,
+        "energy": f"-{energy}",
+        "configuration": " ".join(parts[1:]),
+    }
 
 
 def _lsj_spectral_columns(energy_line: str) -> dict[str, str]:
     parts = energy_line.split()
     return {
         "energy": parts[0] if parts else "0.0",
-        "wavelength_vacuum_angstrom": parts[2] if len(parts) >= 4 and parts[3] == "ANGS(VAC)" else "",
-        "wavelength_air_angstrom": parts[4] if len(parts) >= 6 and parts[5] == "ANGS(AIR)" else "",
+        "wavelength_vacuum_angstrom": parts[2]
+        if len(parts) >= 4 and parts[3] == "ANGS(VAC)"
+        else "",
+        "wavelength_air_angstrom": parts[4]
+        if len(parts) >= 6 and parts[5] == "ANGS(AIR)"
+        else "",
     }
 
 
@@ -526,9 +548,7 @@ class TransitionLoader(BaseLoader[list[str]]):
 
         return all_data_lines
 
-    def _parse_lsj_transitions(
-        self, data_lines: list[str]
-    ) -> list[dict[str, str]]:
+    def _parse_lsj_transitions(self, data_lines: list[str]) -> list[dict[str, str]]:
         """解析 .lsj 格式的跃迁数据
 
         将原始行列表解析为跃迁数据列表
@@ -543,13 +563,18 @@ class TransitionLoader(BaseLoader[list[str]]):
 
         # 找到所有 "Transition between files:" 的位置
         transition_indices: list[int] = [
-            idx for idx, line in enumerate(data_lines) if "Transition between files:" in line
+            idx
+            for idx, line in enumerate(data_lines)
+            if "Transition between files:" in line
         ]
 
         # 处理每个跃迁块
         for idx in transition_indices:
             # 检查是否有数据
-            if idx + 3 < len(data_lines) and "Transition between files:" in data_lines[idx + 3]:
+            if (
+                idx + 3 < len(data_lines)
+                and "Transition between files:" in data_lines[idx + 3]
+            ):
                 continue
 
             # 数据从 idx + 5 开始
@@ -561,7 +586,10 @@ class TransitionLoader(BaseLoader[list[str]]):
                 # 跳过空行
                 while i < len(data_lines) and not data_lines[i].strip():
                     i += 1
-                    if i < len(data_lines) and "Transition between files:" in data_lines[i]:
+                    if (
+                        i < len(data_lines)
+                        and "Transition between files:" in data_lines[i]
+                    ):
                         break
 
                 if i >= len(data_lines) or "Transition between files:" in data_lines[i]:
@@ -581,30 +609,36 @@ class TransitionLoader(BaseLoader[list[str]]):
                 try:
                     if stripped_data[0] == "E":
                         # 电性跃迁：5行
-                        extra_line = data_lines[i + 4] if i + 4 < len(data_lines) else ""
+                        extra_line = (
+                            data_lines[i + 4] if i + 4 < len(data_lines) else ""
+                        )
                         parsed = _parse_lsj_electric_transition(
-                            data_lines[i + 1], data_lines[i], data_lines[i + 2], data_line, extra_line
+                            data_lines[i + 1],
+                            data_lines[i],
+                            data_lines[i + 2],
+                            data_line,
+                            extra_line,
                         )
                         transitions.append(parsed)
                         i += 5
                     elif stripped_data[0] == "M":
                         # 磁性跃迁：4行
                         parsed = _parse_lsj_magnetic_transition(
-                            data_lines[i + 1], data_lines[i], data_lines[i + 2], data_line
+                            data_lines[i + 1],
+                            data_lines[i],
+                            data_lines[i + 2],
+                            data_line,
                         )
                         transitions.append(parsed)
                         i += 4
                     else:
                         i += 1
-                except (ValueError, IndexError):
+                except ValueError, IndexError:
                     i += 1
 
         return transitions
 
-    def _parse_ct_transitions(
-        self,
-        data_lines_raw: list[str]
-    ) -> list[dict[str, str]]:
+    def _parse_ct_transitions(self, data_lines_raw: list[str]) -> list[dict[str, str]]:
         """解析 .ct/.t 格式的跃迁数据
 
         将原始行列表解析为跃迁数据列表
@@ -619,7 +653,9 @@ class TransitionLoader(BaseLoader[list[str]]):
 
         # 定位所有包含 "-pole transitions" 的行索引
         transition_indices: list[int] = [
-            idx for idx, line in enumerate(data_lines_raw) if "-pole transitions" in line
+            idx
+            for idx, line in enumerate(data_lines_raw)
+            if "-pole transitions" in line
         ]
 
         for idx in transition_indices:
@@ -633,8 +669,13 @@ class TransitionLoader(BaseLoader[list[str]]):
             if data_start_idx >= len(data_lines_raw):
                 continue
 
-            has_wavelength = "Vac. wavelength (Angstrom)" in data_lines_raw[data_start_idx - 1]
-            if not data_lines_raw[data_start_idx] or data_lines_raw[data_start_idx].isspace():
+            has_wavelength = (
+                "Vac. wavelength (Angstrom)" in data_lines_raw[data_start_idx - 1]
+            )
+            if (
+                not data_lines_raw[data_start_idx]
+                or data_lines_raw[data_start_idx].isspace()
+            ):
                 continue
 
             # 收集数据行
@@ -662,7 +703,9 @@ class TransitionLoader(BaseLoader[list[str]]):
                     if is_electric:
                         if line_idx + 1 >= len(data_lines):
                             continue
-                        parsed = parse_electric_transition_line(line, data_lines[line_idx + 1])
+                        parsed = parse_electric_transition_line(
+                            line, data_lines[line_idx + 1]
+                        )
                     elif is_magnetic:
                         parsed = parse_magnetic_transition_line(line)
                     else:
@@ -671,10 +714,12 @@ class TransitionLoader(BaseLoader[list[str]]):
                     pole = pole_match.group(1) if pole_match else ""
                     parsed["transition_type"] = ("E" if is_electric else "M") + pole
                     # Older phase reports have a signed matrix element in the last column.
-                    parsed["wavelength_vacuum_angstrom"] = line.rsplit(maxsplit=1)[-1] if has_wavelength else ""
+                    parsed["wavelength_vacuum_angstrom"] = (
+                        line.rsplit(maxsplit=1)[-1] if has_wavelength else ""
+                    )
                     parsed["wavelength_air_angstrom"] = ""
                     transitions.append(parsed)
-                except (ValueError, IndexError):
+                except ValueError, IndexError:
                     continue
 
         return transitions
@@ -756,19 +801,16 @@ class TransitionLoader(BaseLoader[list[str]]):
         # 将 energy 列转为 float
         df = df.with_columns(
             pl.col("energy").str.strip_chars().cast(pl.Float64),
-            pl.col("wavelength_vacuum_angstrom", "wavelength_air_angstrom").cast(pl.Float64, strict=False),
+            pl.col("wavelength_vacuum_angstrom", "wavelength_air_angstrom").cast(
+                pl.Float64, strict=False
+            ),
         )
         # 将 B 规范列的空字符串替换为 null
-        df = df.with_columns(
-            pl.col(b_cols).replace("", None)
-        )
+        df = df.with_columns(pl.col(b_cols).replace("", None))
 
         # C 规范列直接转换（没有空字符串）
         df = df.with_columns(
-            pl.col(c_cols)
-            .str.replace("D", "E")
-            .str.strip_chars()
-            .cast(pl.Float64)
+            pl.col(c_cols).str.replace("D", "E").str.strip_chars().cast(pl.Float64)
         )
 
         # B 规范列条件转换
@@ -776,10 +818,7 @@ class TransitionLoader(BaseLoader[list[str]]):
             df = df.with_columns(
                 pl.when(pl.col("transition_type").str.starts_with("E"))
                 .then(
-                    pl.col(col)
-                    .str.replace("D", "E")
-                    .str.strip_chars()
-                    .cast(pl.Float64)
+                    pl.col(col).str.replace("D", "E").str.strip_chars().cast(pl.Float64)
                 )
                 .otherwise(None)
                 .alias(col)

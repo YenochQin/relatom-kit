@@ -37,7 +37,9 @@ def write_mix_coefficient_block(
     """
     output = Path(file_path)
     if basis_id is not None:
-        return _write_stream_block(output, block, electron_count, orbital_count, basis_id)
+        return _write_stream_block(
+            output, block, electron_count, orbital_count, basis_id
+        )
     coefficient_count = block.csf_count * block.level_count
     counts = (
         electron_count,
@@ -118,12 +120,25 @@ def _write_stream_block(
     table["energy"] = block.base_energy + block.level_energies
     if not np.isfinite(table["energy"]).all():
         raise ValueError("Nonfinite ASF energy")
-    offset = stream_layout.HEADER.size + stream_layout.DIRECTORY_RECORD.size + table.nbytes
+    offset = (
+        stream_layout.HEADER.size + stream_layout.DIRECTORY_RECORD.size + table.nbytes
+    )
     header = stream_layout.HEADER.pack(
-        stream_layout.SIGNATURE, electrons, orbitals, 1, csfs, levels, basis_id.encode("ascii")
+        stream_layout.SIGNATURE,
+        electrons,
+        orbitals,
+        1,
+        csfs,
+        levels,
+        basis_id.encode("ascii"),
     )
     directory = stream_layout.DIRECTORY_RECORD.pack(
-        block.j_value_location - 1, 1 if block.parity == 1 else -1, csfs, levels, 0, offset
+        block.j_value_location - 1,
+        1 if block.parity == 1 else -1,
+        csfs,
+        levels,
+        0,
+        offset,
     )
     with path.open("wb") as file:
         _ = file.write(header)

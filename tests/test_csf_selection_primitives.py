@@ -1,8 +1,8 @@
 """Stable CI/CSF primitives used by both iterative and final selection."""
 
-from itertools import islice
 import subprocess
 import sys
+from itertools import islice
 
 import numpy as np
 import pytest
@@ -132,8 +132,10 @@ def test_block_offsets_and_actual_asf_rows() -> None:
         )
     with pytest.raises(ValueError):
         select_ci_cumulative_local_idxs(
-            blocks, asf_row_indices=[[0.5]], cumulative_threshold=0.8
-        )  # type: ignore[list-item]
+            blocks,
+            asf_row_indices=[[0.5]],  # ty: ignore[invalid-argument-type]
+            cumulative_threshold=0.8,
+        )
 
 
 def test_projection_preserves_local_request_order_and_checks_both_index_spaces() -> (

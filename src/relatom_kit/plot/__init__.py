@@ -7,9 +7,54 @@ Import explicitly from here when publication-quality figures are needed::
     from relatom_kit.plot import configure_matplotlib_for_publication
 """
 
-from .fig_settings import *  # noqa: F403
-from .mid_coupling import *  # noqa: F403
-from .plot_functions import *  # noqa: F403
+from .fig_settings import (
+    FIGURE_SIZES,
+    JOURNAL_COLOR_SCHEMES,
+    LEGEND_SIZE_PRESETS,
+    SAVE_FORMATS,
+    SUBPLOT_LAYOUTS,
+    SUBPLOT_SIZE_FACTORS,
+    SUBPLOT_SPACING,
+    add_reference_lines_to_subplots,
+    apply_transformed_x_axis_settings,
+    calculate_subplot_figure_size,
+    configure_for_latex,
+    configure_matplotlib_for_publication,
+    configure_subplot_grid,
+    create_multi_subplot_figure,
+    create_publication_figure,
+    create_shared_colorbar,
+    disable_font_warnings,
+    finalize_figure_layout,
+    get_cycled_linestyles,
+    get_cycled_plot_colors,
+    get_subplot_layout,
+    init_publication_style,
+    optimize_for_multi_subplot,
+    optimize_for_plot_type,
+    resolve_transformed_xscale,
+    save_figure,
+    save_multi_subplot_figure,
+    set_color_scheme,
+    set_figure_size,
+    set_legend_size,
+    use_plain_linear_x_axis,
+)
+from .mid_coupling import (
+    MidCouplingPlotSeries,
+    build_mid_coupling_plot_series,
+    mid_coupling_output_stem,
+    plot_mid_coupling_contribution,
+    save_mid_coupling_plots,
+)
+from .plot_functions import (
+    PlotMode,
+    SingleSeriesMode,
+    XTransform,
+    inter_coupling_channel_bar,
+    rwfn_plot,
+    rwfns_compare_plot,
+)
 
 __all__ = [
     "FIGURE_SIZES",

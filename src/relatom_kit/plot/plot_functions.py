@@ -1,8 +1,4 @@
 # -*- encoding: utf-8 -*-
-# Matplotlib intentionally exposes dynamic keyword APIs whose annotations contain
-# Unknown. Keep strict checking enabled for values owned by this module while
-# suppressing diagnostics caused solely by that third-party boundary.
-# pyright: reportUnknownMemberType=false, reportUnknownArgumentType=false
 import warnings
 from collections.abc import Sequence
 from typing import Any, Literal, cast
@@ -13,7 +9,7 @@ import polars as pl
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
-from matplotlib.typing import ColorType
+from matplotlib.typing import ColorType, LineStyleType
 
 from .fig_settings import (
     apply_transformed_x_axis_settings,
@@ -177,9 +173,9 @@ def _rwfn_single_plot_style(
     orbitals: list[str],
     orbital_colors: list[str],
     color: str | None,
-    linestyle: Any,
+    linestyle: LineStyleType,
     plot_mode: PlotMode,
-) -> tuple[str | None, Any]:
+) -> tuple[str | None, LineStyleType]:
     if color is not None or plot_mode != "components":
         return color, linestyle
 
@@ -449,13 +445,14 @@ def inter_coupling_channel_bar(
     )
 
     # 添加数据标签
+    max_percentage = float(max(quantity_percent))
     for bar, pct, val in zip(bars, quantity_percent, sum_squared_ci_values):
         height = bar.get_height()
 
         # 添加占比和贡献值标签
         ax1.text(
             bar.get_x() + bar.get_width() / 2.0,
-            height + max(quantity_percent) * 0.02,
+            height + max_percentage * 0.02,
             f"{pct:.1f}%\n{val:.3f}",
             ha="center",
             va="bottom",
@@ -473,9 +470,6 @@ def inter_coupling_channel_bar(
 
     ax2.set_ylabel("Contribution Value", fontsize=label_fontsize, color="darkred")
     ax2.tick_params(axis="y", labelcolor="darkred", labelsize=tick_fontsize)
-
-    # 设置Y轴范围，为顶部标签留出空间
-    max_percentage = max(quantity_percent)
 
     # 设置主Y轴（百分比），增加20%的上边距为标签留空间
     ax1.set_ylim(0, max_percentage * 1.25)
@@ -606,7 +600,7 @@ def rwfn_plot(
     linthresh: int = 1,
     suptitle: str = "Radial Wavefunction",
     color: str | None = None,
-    linestyle: Any = "-",
+    linestyle: LineStyleType = "-",
     xlabel: str | None = None,
     ylabel: str | None = None,
     x_transform: XTransform = "sqrt",

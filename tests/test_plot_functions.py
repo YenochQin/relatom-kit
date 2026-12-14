@@ -178,7 +178,9 @@ def test_rwfns_compare_plot_overlays_multiple_dataframes() -> None:
         suptitle="",
     )
 
-    data_lines = [line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}]
+    data_lines = [
+        line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}
+    ]
     assert len(data_lines) == 2
     np.testing.assert_allclose(data_lines[0].get_ydata(), [0.0, 1.01, 4.04, 9.09])
     np.testing.assert_allclose(data_lines[1].get_ydata(), [0.0, 4.04, 16.16, 36.36])
@@ -209,7 +211,9 @@ def test_rwfns_compare_plot_uses_fig_settings_color_scheme() -> None:
         suptitle="",
     )
 
-    data_lines = [line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}]
+    data_lines = [
+        line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}
+    ]
     assert data_lines[0].get_color() == "#0173b2"
     assert data_lines[1].get_color() == "#de8f05"
     plt.close(fig)
@@ -260,8 +264,12 @@ def test_rwfns_compare_plot_log1p_transform_keeps_zero_x_row() -> None:
         suptitle="",
     )
 
-    data_lines = [line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}]
-    np.testing.assert_allclose(data_lines[0].get_xdata(), np.log1p([0.0, 1.0, 4.0, 9.0]))
+    data_lines = [
+        line for line in axes[0, 0].lines if line.get_label() in {"old", "new"}
+    ]
+    np.testing.assert_allclose(
+        data_lines[0].get_xdata(), np.log1p([0.0, 1.0, 4.0, 9.0])
+    )
     np.testing.assert_allclose(data_lines[0].get_ydata(), [0.0, 1.01, 4.04, 9.09])
     np.testing.assert_allclose(data_lines[1].get_ydata(), [0.0, 4.04, 16.16, 36.36])
     plt.close(fig)

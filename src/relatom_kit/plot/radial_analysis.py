@@ -1,20 +1,19 @@
 """Static radial diagnostics; signed components always keep linear y axes."""
 
-# Matplotlib plotting APIs expose partially typed kwargs and Axes arrays.
-# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false
-# pyright: reportUnknownArgumentType=false, reportAny=false
-
 from __future__ import annotations
 
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.ticker import SymmetricalLogLocator
-import numpy as np
 
 from relatom_kit.data_IO.loaders.radial_analysis_loader import RadialOrbital
-from relatom_kit.grasp_data_extractor.radial_analysis import OrbitalAnalysis, PairAnalysis
+from relatom_kit.grasp_data_extractor.radial_analysis import (
+    OrbitalAnalysis,
+    PairAnalysis,
+)
 
 
 def _radius_axis(ax: Axes, r: np.typing.NDArray[np.float64], log_radius: bool) -> None:

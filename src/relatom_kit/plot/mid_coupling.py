@@ -1,13 +1,9 @@
 """Intermediate-coupling CSF population and CI-square contribution plots."""
 
-# Matplotlib's public plotting API intentionally exposes untyped **kwargs.
-# pyright: reportUnknownMemberType=false, reportUnknownVariableType=false
-# pyright: reportUnknownArgumentType=false
-
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
@@ -17,7 +13,6 @@ import polars as pl
 
 from relatom_kit.CSFs_processor import summarize_coupling_ci_squared
 from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
-
 
 _CHANNEL_COLORS: tuple[str, ...] = (
     "#56B4E9",  # sky blue
@@ -319,7 +314,9 @@ def plot_mid_coupling_contribution(
                 color=_TEXT_COLOR,
             )
 
-        contribution_axis.legend(loc="lower right", bbox_to_anchor=(1, 1), frameon=False)
+        contribution_axis.legend(
+            loc="lower right", bbox_to_anchor=(1, 1), frameon=False
+        )
         figure.tight_layout()
         figure.savefig(output_path, bbox_inches="tight")
         plt.close(figure)

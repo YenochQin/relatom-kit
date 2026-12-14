@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 
-
 NUCLEAR_RADIUS_COEFFICIENT_FM = 1.2
 BARN_TO_SQUARE_FEMTOMETER = 100.0
 

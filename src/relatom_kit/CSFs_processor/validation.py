@@ -215,7 +215,7 @@ def normalize_asf_row_indices(
 ) -> list[list[int]]:
     """Normalize and validate ASF matrix row indices for every rmix block."""
     if asf_row_indices is None:
-        normalized_row_indices = [
+        normalized_row_indices: list[list[int]] = [
             block.asf_row_indices.tolist() for block in asfs_mix_data.blocks
         ]
     else:

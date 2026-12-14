@@ -1,6 +1,6 @@
+import struct
 from dataclasses import replace
 from pathlib import Path
-import struct
 
 import numpy as np
 import pytest

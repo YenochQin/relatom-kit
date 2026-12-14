@@ -1,8 +1,4 @@
 # -*- encoding: utf-8 -*-
-# Matplotlib intentionally exposes dynamic keyword APIs whose annotations contain
-# Unknown. Keep strict checking enabled for values owned by this module while
-# suppressing diagnostics caused solely by that third-party boundary.
-# pyright: reportUnknownMemberType=false, reportUnknownArgumentType=false
 """
 图表样式设置模块
 
@@ -536,7 +532,7 @@ def save_figure(
     fig: Figure,
     filename: str,
     purpose: str = "publication",
-    **kwargs: Any,
+    **kwargs: object,
 ) -> bool:
     """
     保存图表，根据用途优化设置
@@ -553,7 +549,7 @@ def save_figure(
     try:
         if purpose in SAVE_FORMATS:
             settings: dict[str, int | str | None] = SAVE_FORMATS[purpose]
-            save_kwargs: dict[str, str | int | float | bool | None] = {
+            save_kwargs: dict[str, object] = {
                 "dpi": settings["dpi"],
                 "bbox_inches": "tight",
                 "pad_inches": 0.1,
@@ -1029,9 +1025,7 @@ def configure_subplot_grid(
                         if isinstance(subtitle, list):
                             idx = i * ncols + j
                             subtitle_item = (
-                                cast(str | None, subtitle[idx])
-                                if idx < len(subtitle)
-                                else None
+                                subtitle[idx] if idx < len(subtitle) else None
                             )
                             if subtitle_item is not None:
                                 ax.set_title(
@@ -1049,11 +1043,7 @@ def configure_subplot_grid(
                     if xlabel:
                         if isinstance(xlabel, list):
                             idx = i * ncols + j
-                            xlabel_item = (
-                                cast(str | None, xlabel[idx])
-                                if idx < len(xlabel)
-                                else None
-                            )
+                            xlabel_item = xlabel[idx] if idx < len(xlabel) else None
                             if xlabel_item is not None:
                                 ax.set_xlabel(xlabel_item)
                         else:
@@ -1063,11 +1053,7 @@ def configure_subplot_grid(
                     if ylabel:
                         if isinstance(ylabel, list):
                             idx = i * ncols + j
-                            ylabel_item = (
-                                cast(str | None, ylabel[idx])
-                                if idx < len(ylabel)
-                                else None
-                            )
+                            ylabel_item = ylabel[idx] if idx < len(ylabel) else None
                             if ylabel_item is not None:
                                 ax.set_ylabel(ylabel_item)
                         else:
@@ -1150,7 +1136,7 @@ def save_multi_subplot_figure(
     layout: str = "2x2",
     purpose: str = "publication",
     tight_layout: bool = True,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> bool:
     """
     保存多子图

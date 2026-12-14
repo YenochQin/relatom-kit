@@ -26,9 +26,7 @@ def mean_radial_radius(orbital: RWFNOrbitalData) -> float:
     return float(np.trapezoid(orbital.r * density, orbital.r)) / norm
 
 
-def radial_overlap_proxy(
-    anchor: RWFNOrbitalData, current: RWFNOrbitalData
-) -> float:
+def radial_overlap_proxy(anchor: RWFNOrbitalData, current: RWFNOrbitalData) -> float:
     """Return a normalized same-grid radial overlap proxy.
 
     This quantity compares one-electron radial functions.  It is not a
@@ -54,8 +52,7 @@ def radial_overlap_proxy(
     ):
         raise ValueError(f"non-positive radial norm for {anchor.n},{anchor.kappa}")
     product = (
-        anchor.p[:points] * current.p[:points]
-        + anchor.q[:points] * current.q[:points]
+        anchor.p[:points] * current.p[:points] + anchor.q[:points] * current.q[:points]
     )
     raw = float(np.trapezoid(product, anchor.r[:points]))
     return raw / math.sqrt(anchor_norm * current_norm)

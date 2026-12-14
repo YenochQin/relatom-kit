@@ -7,16 +7,16 @@ Run with the shared Tools interpreter in the workspace.
 from __future__ import annotations
 
 import argparse
-from email import policy
-from email.parser import BytesParser
 import fnmatch
 import hashlib
-from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import tarfile
 import tempfile
 import zipfile
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path, PurePosixPath
 
 from packaging.tags import sys_tags
 from packaging.utils import parse_wheel_filename
@@ -141,16 +141,18 @@ def check_archive(path: Path) -> tuple[str, bool]:
 def smoke(unpacked: Path) -> None:
     sys.path.insert(0, str(unpacked))
     from importlib.metadata import version
-    import numpy as np
+
     import matplotlib
+    import numpy as np
 
     matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     import relatom_kit
     import relatom_kit.plot
-    from relatom_kit.data_IO import EnergyFileLoader, MixCoefLoader
     from relatom_kit.CSFs_processor import select_csf_indices_above_ci_squared_cutoff
+    from relatom_kit.data_IO import EnergyFileLoader, MixCoefLoader
     from relatom_kit.plot import configure_matplotlib_for_publication
-    import matplotlib.pyplot as plt
 
     assert Path(relatom_kit.__file__).is_relative_to(unpacked)
     assert Path(relatom_kit.plot.__file__).is_relative_to(unpacked)
@@ -166,7 +168,9 @@ def smoke(unpacked: Path) -> None:
     fig.savefig(unpacked / "smoke.png")
     plt.close(fig)
     assert (unpacked / "smoke.png").stat().st_size > 0
-    print(f"Wheel imports, CSF selection and plotting passed: {relatom_kit.__version__}")
+    print(
+        f"Wheel imports, CSF selection and plotting passed: {relatom_kit.__version__}"
+    )
 
 
 def main() -> None:

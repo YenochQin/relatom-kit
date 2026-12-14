@@ -103,8 +103,13 @@ class MixCoefLoader(BinaryFileLoader):
         show_levels: bool = True,
     ) -> MixCoefficientData:
         """Read Suite mixing, recovering blocks without roots from the paired basis."""
-        if self.file_path.suffix not in {".mix", ".cimix"} and self.file_path.name != "rmix.out":
-            raise ValueError(f"{self.file_path}: expected Suite .mix, .cimix or rmix.out")
+        if (
+            self.file_path.suffix not in {".mix", ".cimix"}
+            and self.file_path.name != "rmix.out"
+        ):
+            raise ValueError(
+                f"{self.file_path}: expected Suite .mix, .cimix or rmix.out"
+            )
         return self._load(
             show_levels=show_levels,
             basis_blocks=basis_blocks,
@@ -121,7 +126,9 @@ class MixCoefLoader(BinaryFileLoader):
         basis_id: str | None = None,
     ) -> MixCoefficientData:
         # RMCDHF omits blocks without roots. RCI writes a header for each of them.
-        omits_empty_blocks = basis_blocks is not None and self.file_path.suffix != ".cimix"
+        omits_empty_blocks = (
+            basis_blocks is not None and self.file_path.suffix != ".cimix"
+        )
         with self.file_path.open("rb") as binary_file:
             signature = binary_file.read(8)
             binary_file.seek(0)
@@ -131,12 +138,19 @@ class MixCoefLoader(BinaryFileLoader):
                 data = self._load_stream(binary_file, basis_id)
                 if basis_blocks is not None and (
                     data.electron_count != electron_count
-                    or list(basis_blocks) != [
-                        MixingBasisBlock(block.csf_count, block.j_value_location - 1, 1 if block.parity == 1 else -1)
+                    or list(basis_blocks)
+                    != [
+                        MixingBasisBlock(
+                            block.csf_count,
+                            block.j_value_location - 1,
+                            1 if block.parity == 1 else -1,
+                        )
                         for block in data.blocks
                     ]
                 ):
-                    raise ValueError("Suite mixing stream does not match the descriptor basis")
+                    raise ValueError(
+                        "Suite mixing stream does not match the descriptor basis"
+                    )
                 if show_levels:
                     print_mix_coef_levels_rich(data)
                 return data
@@ -165,22 +179,30 @@ class MixCoefLoader(BinaryFileLoader):
                 or nblock != len(basis_blocks)
                 or ncftot != sum(block.csf_count for block in basis_blocks)
             ):
-                raise ValueError("Suite mixing header does not match the descriptor basis")
+                raise ValueError(
+                    "Suite mixing header does not match the descriptor basis"
+                )
 
             blocks: list[MixCoefficientBlock] = []
             block_record: tuple[int, ...] | None = None
 
             for jblock in range(1, nblock + 1):
-                if block_record is None and (not omits_empty_blocks or binary_file.peek(1)):
+                if block_record is None and (
+                    not omits_empty_blocks or binary_file.peek(1)
+                ):
                     block_record = tuple(
                         int(value)
                         for value in self.read_mixed_scalars(
                             file=binary_file, field_specs=["i", "i", "i", "i", "i"]
                         )
                     )
-                basis_block = basis_blocks[jblock - 1] if basis_blocks is not None else None
-                if omits_empty_blocks and basis_block is not None and (
-                    block_record is None or block_record[0] > jblock
+                basis_block = (
+                    basis_blocks[jblock - 1] if basis_blocks is not None else None
+                )
+                if (
+                    omits_empty_blocks
+                    and basis_block is not None
+                    and (block_record is None or block_record[0] > jblock)
                 ):
                     nb = jblock
                     ncfblk, nevblk = basis_block.csf_count, 0
@@ -195,14 +217,20 @@ class MixCoefLoader(BinaryFileLoader):
                     raise ValueError(f"jblock ({jblock}) != nb ({nb})")
 
                 if basis_block is not None:
-                    if nevblk == 0 and (iatjp, iaspa) == (999, 999) and not omits_empty_blocks:
+                    if (
+                        nevblk == 0
+                        and (iatjp, iaspa) == (999, 999)
+                        and not omits_empty_blocks
+                    ):
                         iatjp, iaspa = basis_block.two_j + 1, basis_block.parity
                     if (
                         ncfblk != basis_block.csf_count
                         or nevblk > ncfblk
                         or (iatjp, iaspa) != (basis_block.two_j + 1, basis_block.parity)
                     ):
-                        raise ValueError(f"Suite mixing block {nb} does not match the descriptor basis")
+                        raise ValueError(
+                            f"Suite mixing block {nb} does not match the descriptor basis"
+                        )
 
                 if ncfblk < 1 or nevblk < 0 or iatjp < 1 or iaspa not in (-1, 1, 2):
                     raise ValueError(f"Invalid mix coefficient block {nb} header")
@@ -297,7 +325,9 @@ class MixCoefLoader(BinaryFileLoader):
         header = binary_file.read(stream_layout.HEADER.size)
         if len(header) != stream_layout.HEADER.size:
             raise ValueError("Truncated mixing stream header")
-        _, electrons, orbitals, block_count, total_csfs, total_levels, digest = stream_layout.HEADER.unpack(header)
+        _, electrons, orbitals, block_count, total_csfs, total_levels, digest = (
+            stream_layout.HEADER.unpack(header)
+        )
         basis_id = digest.decode("ascii")
         if any(char not in "0123456789abcdef" for char in basis_id):
             raise ValueError("Invalid mixing stream basis digest")
@@ -310,7 +340,11 @@ class MixCoefLoader(BinaryFileLoader):
 
         file_size = fstat(binary_file.fileno()).st_size
         directory_bytes = stream_layout.DIRECTORY_RECORD.size * block_count
-        coefficients_offset = stream_layout.HEADER.size + directory_bytes + stream_layout.LEVEL_DTYPE.itemsize * total_levels
+        coefficients_offset = (
+            stream_layout.HEADER.size
+            + directory_bytes
+            + stream_layout.LEVEL_DTYPE.itemsize * total_levels
+        )
         if coefficients_offset > file_size:
             raise ValueError("Truncated mixing directory or level table")
         directory_data = binary_file.read(directory_bytes)
@@ -321,10 +355,12 @@ class MixCoefLoader(BinaryFileLoader):
         csfs_seen = levels_seen = 0
         for two_j, parity, csfs, levels, level_start, coeff_start in directory:
             if (
-                two_j < 0 or parity not in (-1, 1)
+                two_j < 0
+                or parity not in (-1, 1)
                 or not 1 <= csfs <= total_csfs - csfs_seen
                 or not 1 <= levels <= min(csfs, total_levels - levels_seen)
-                or level_start != levels_seen or coeff_start != offset
+                or level_start != levels_seen
+                or coeff_start != offset
             ):
                 raise ValueError("Invalid mixing block directory entry")
             csfs_seen += csfs
@@ -333,38 +369,51 @@ class MixCoefLoader(BinaryFileLoader):
         if (csfs_seen, levels_seen, offset) != (total_csfs, total_levels, file_size):
             raise ValueError("Mixing directory totals do not match the file")
 
-        level_table = np.fromfile(binary_file, dtype=stream_layout.LEVEL_DTYPE, count=total_levels)
+        level_table = np.fromfile(
+            binary_file, dtype=stream_layout.LEVEL_DTYPE, count=total_levels
+        )
         if level_table.size != total_levels:
             raise ValueError("Truncated mixing level table")
         if not np.isfinite(level_table["energy"]).all():
             raise ValueError("Nonfinite ASF energy")
         # Copy-on-write views keep the existing writable-array API and page in only requested roots.
         payload = np.memmap(
-            binary_file, dtype="<f8", mode="c", offset=coefficients_offset,
+            binary_file,
+            dtype="<f8",
+            mode="c",
+            offset=coefficients_offset,
             shape=((file_size - coefficients_offset) // 8,),
         )
         blocks: list[MixCoefficientBlock] = []
-        for index, (two_j, parity, csfs, levels, level_start, coeff_start) in enumerate(directory):
+        for index, (two_j, parity, csfs, levels, level_start, coeff_start) in enumerate(
+            directory
+        ):
             rows = level_table[level_start : level_start + levels]
             root_ids = rows["root"]
             if np.any(root_ids < 1) or np.any(root_ids > csfs):
                 raise ValueError(f"Invalid ASF root index in mixing block {index + 1}")
             offset = (coeff_start - coefficients_offset) // 8
-            blocks.append(MixCoefficientBlock(
-                block_index=index,
-                csf_count=csfs,
-                level_count=levels,
-                j_value_location=two_j + 1,
-                j_value=str(two_j // 2) if two_j % 2 == 0 else f"{two_j}/2",
-                parity=1 if parity == 1 else 2,
-                level_ids=root_ids - 1,
-                base_energy=0.0,
-                level_energies=rows["energy"].copy(),
-                mix_coefficients=payload[offset : offset + levels * csfs].reshape(levels, csfs),
-            ))
+            blocks.append(
+                MixCoefficientBlock(
+                    block_index=index,
+                    csf_count=csfs,
+                    level_count=levels,
+                    j_value_location=two_j + 1,
+                    j_value=str(two_j // 2) if two_j % 2 == 0 else f"{two_j}/2",
+                    parity=1 if parity == 1 else 2,
+                    level_ids=root_ids - 1,
+                    base_energy=0.0,
+                    level_energies=rows["energy"].copy(),
+                    mix_coefficients=payload[offset : offset + levels * csfs].reshape(
+                        levels, csfs
+                    ),
+                )
+            )
         return MixCoefficientData(
             blocks=blocks,
-            sorted_level_energies=sorted(float(energy) for energy in level_table["energy"]),
+            sorted_level_energies=sorted(
+                float(energy) for energy in level_table["energy"]
+            ),
             electron_count=electrons,
             orbital_count=orbitals,
             basis_id=basis_id,

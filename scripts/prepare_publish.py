@@ -9,10 +9,9 @@ import re
 import shutil
 from pathlib import Path
 
+from check_release import NAME, check_archive
 from packaging.utils import parse_sdist_filename, parse_wheel_filename
 from packaging.version import Version
-
-from check_release import NAME, check_archive
 
 ARTIFACTS = {
     "relatom-kit-ubuntu-24.04": "any",

@@ -7,8 +7,8 @@ This is not a claim to reproduce a particular GRASP runtime COUNT/THRESH.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np

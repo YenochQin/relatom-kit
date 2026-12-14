@@ -64,10 +64,7 @@ def test_write_csf_documents_partitions_a_multiblock_frame(tmp_path: Path) -> No
     write_csf_documents([document], output)
 
     assert output.read_text(encoding="utf-8") == (
-        "h1\nh2\nh3\nh4\nh5\n"
-        "a1\na2\na3\n"
-        " *\n"
-        "b1\nb2\nb3\n"
+        "h1\nh2\nh3\nh4\nh5\na1\na2\na3\n *\nb1\nb2\nb3\n"
     )
 
 
@@ -114,12 +111,7 @@ def test_write_csf_documents_writes_header_and_all_blocks(
     write_csf_documents(blocks, output_file)
 
     text = output_file.read_text(encoding="utf-8")
-    assert text == (
-        "h1\nh2\nh3\nh4\nh5\n"
-        "j0-1\nj0-2\nj0-3\n"
-        " *\n"
-        "j2-1\nj2-2\nj2-3\n"
-    )
+    assert text == ("h1\nh2\nh3\nh4\nh5\nj0-1\nj0-2\nj0-3\n *\nj2-1\nj2-2\nj2-3\n")
 
 
 def test_write_csf_documents_rejects_empty_documents(tmp_path: Path) -> None:

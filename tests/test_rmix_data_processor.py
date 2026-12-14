@@ -3,6 +3,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from relatom_kit.CSFs_processor.selection import (
+    select_csf_indices_above_ci_squared_cutoff,
+    select_csf_indices_by_ci_squared_cutoff,
+    sort_csfs_by_mix_coefficient,
+)
 from relatom_kit.grasp_data_extractor import rmix_data_processor
 from relatom_kit.grasp_data_extractor.rmix_data_processor import (
     RmixCiSquaredData,
@@ -12,11 +17,6 @@ from relatom_kit.grasp_data_extractor.rmix_data_processor import (
     filter_sorted_ci_scores_by_cumulative,
     load_rmix_ci_squared,
     sort_ci_scores,
-)
-from relatom_kit.CSFs_processor.selection import (
-    select_csf_indices_above_ci_squared_cutoff,
-    select_csf_indices_by_ci_squared_cutoff,
-    sort_csfs_by_mix_coefficient,
 )
 from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
@@ -270,9 +270,7 @@ def test_batch_ci_squared_cutoff_returns_unique_indices_per_block() -> None:
         sorted_level_energies=[0.0, 0.1],
     )
 
-    result = select_csf_indices_by_ci_squared_cutoff(
-        mix_data, ci_squared_cutoff=0.04
-    )
+    result = select_csf_indices_by_ci_squared_cutoff(mix_data, ci_squared_cutoff=0.04)
 
     np.testing.assert_array_equal(result[0], np.array([0, 1]))
 

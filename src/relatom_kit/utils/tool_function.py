@@ -1,5 +1,6 @@
 # -*- encoding: utf-8 -*-
 
+
 def str_subshell_2_kappa(str_subshell: str) -> int:
     r"""
     Convert a relativistic subshell label to its Dirac kappa value.

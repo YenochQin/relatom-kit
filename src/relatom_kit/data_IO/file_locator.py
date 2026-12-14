@@ -10,7 +10,7 @@ class FileLocator:
     支持递归搜索和清晰错误处理。
     """
 
-    def __init__(self, base_dir: str | Path):
+    def __init__(self, base_dir: str | Path) -> None:
         """初始化文件定位器
 
         Args:

@@ -15,9 +15,7 @@ def _run_python(code: str) -> dict[str, object]:
     env = os.environ.copy()
     existing_pythonpath = env.get("PYTHONPATH")
     env["PYTHONPATH"] = (
-        f"{SRC}{os.pathsep}{existing_pythonpath}"
-        if existing_pythonpath
-        else str(SRC)
+        f"{SRC}{os.pathsep}{existing_pythonpath}" if existing_pythonpath else str(SRC)
     )
 
     result = subprocess.run(
@@ -108,12 +106,15 @@ def test_core_sources_do_not_import_ml_module() -> None:
     for root in core_roots:
         paths = [root] if root.is_file() else sorted(root.rglob("*.py"))
         for path in paths:
-            module_tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+            module_tree = ast.parse(
+                path.read_text(encoding="utf-8"), filename=str(path)
+            )
             for node in ast.walk(module_tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
-                        if alias.name == "relatom_kit.ml_module" or alias.name.startswith(
-                            "relatom_kit.ml_module."
+                        if (
+                            alias.name == "relatom_kit.ml_module"
+                            or alias.name.startswith("relatom_kit.ml_module.")
                         ):
                             offending_imports.append(f"{path}: import {alias.name}")
                 elif isinstance(node, ast.ImportFrom):

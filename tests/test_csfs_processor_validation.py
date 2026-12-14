@@ -141,7 +141,7 @@ def test_validate_header_lines_rejects_wrong_line_count(
 
 def test_validate_header_lines_rejects_non_string_entries() -> None:
     with pytest.raises(ValueError, match="字符串列表"):
-        validate_header_lines(["a", "b", "c", "d", 5])  # type: ignore[list-item]
+        validate_header_lines(["a", "b", "c", "d", 5])
 
 
 def test_validate_headers_match_accepts_identical_headers() -> None:

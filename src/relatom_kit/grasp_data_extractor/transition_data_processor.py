@@ -2,7 +2,6 @@
 import numpy as np
 import polars as pl
 
-
 #######################################################################
 # 跃迁数据分析函数
 #######################################################################
@@ -81,8 +80,10 @@ def transition_data_level_location(
         )
 
     # 去重：确保每个 Pos+J+Parity 组合只有一条记录（取 No 最小的）
-    level_df_unique = level_df.sort("No").group_by(["Pos", "J", "Parity"]).agg(
-        pl.col("No").first().alias("No")
+    level_df_unique = (
+        level_df.sort("No")
+        .group_by(["Pos", "J", "Parity"])
+        .agg(pl.col("No").first().alias("No"))
     )
 
     # 准备能级查找表（用于上能级匹配）
@@ -112,8 +113,12 @@ def transition_data_level_location(
     )
 
     # 检查是否有未匹配的能级
-    unmatched_upper_count = with_level_indexes.filter(pl.col("Upper_index").is_null()).height
-    unmatched_lower_count = with_level_indexes.filter(pl.col("Lower_index").is_null()).height
+    unmatched_upper_count = with_level_indexes.filter(
+        pl.col("Upper_index").is_null()
+    ).height
+    unmatched_lower_count = with_level_indexes.filter(
+        pl.col("Lower_index").is_null()
+    ).height
 
     if unmatched_upper_count > 0 or unmatched_lower_count > 0:
         unmatched_count = max(unmatched_upper_count, unmatched_lower_count)
@@ -173,8 +178,10 @@ def lsj_transition_data_level_location(
         )
 
     # 去重：确保每个 J+configuration_raw 组合只有一条记录（取 No 最小的）
-    level_df_unique = level_df.sort("No").group_by(["J", "configuration_raw"]).agg(
-        pl.col("No").first().alias("No")
+    level_df_unique = (
+        level_df.sort("No")
+        .group_by(["J", "configuration_raw"])
+        .agg(pl.col("No").first().alias("No"))
     )
 
     # 准备能级查找表（用于上能级匹配）
@@ -206,8 +213,12 @@ def lsj_transition_data_level_location(
     )
 
     # 检查是否有未匹配的能级
-    unmatched_upper_count = with_level_indexes.filter(pl.col("Upper_index").is_null()).height
-    unmatched_lower_count = with_level_indexes.filter(pl.col("Lower_index").is_null()).height
+    unmatched_upper_count = with_level_indexes.filter(
+        pl.col("Upper_index").is_null()
+    ).height
+    unmatched_lower_count = with_level_indexes.filter(
+        pl.col("Lower_index").is_null()
+    ).height
 
     if unmatched_upper_count > 0 or unmatched_lower_count > 0:
         unmatched_count = max(unmatched_upper_count, unmatched_lower_count)
@@ -216,6 +227,7 @@ def lsj_transition_data_level_location(
         )
 
     return with_level_indexes
+
 
 #######################################################################
 # 接口函数
@@ -252,7 +264,14 @@ def add_transition_level_index(
     # 检查是否为标准格式（.[c]t）
     has_standard_cols = all(
         col in transition_cols
-        for col in ["upper_pos", "upper_j", "upper_parity", "lower_pos", "lower_j", "lower_parity"]
+        for col in [
+            "upper_pos",
+            "upper_j",
+            "upper_parity",
+            "lower_pos",
+            "lower_j",
+            "lower_parity",
+        ]
     )
 
     # 检查是否为 LSJ 格式（.[c]t.lsj）
@@ -340,12 +359,8 @@ def calculate_branching_fraction(
 
     # 计算能级寿命并添加到 level_df
     # 将 No 列转换为 Upper_index 进行匹配
-    level_with_lifetime = level_df.with_columns(
-        pl.col("No").alias("Upper_index")
-    )
-    level_with_lifetime = level_with_lifetime.join(
-        sum_A, on="Upper_index", how="left"
-    )
+    level_with_lifetime = level_df.with_columns(pl.col("No").alias("Upper_index"))
+    level_with_lifetime = level_with_lifetime.join(sum_A, on="Upper_index", how="left")
     level_with_lifetime = level_with_lifetime.with_columns(
         pl.when(pl.col("sum_A").is_null() | (pl.col("sum_A") == 0))
         .then(None)
@@ -390,7 +405,10 @@ def level_transition_data_processing(
     with_level_indexes = add_transition_level_index(transition_df, level_df)
 
     # 2. 计算 A_B/A_C 比值（如果有 B 规范数据）
-    if "transition_rate_B" in with_level_indexes.columns and "transition_rate_C" in with_level_indexes.columns:
+    if (
+        "transition_rate_B" in with_level_indexes.columns
+        and "transition_rate_C" in with_level_indexes.columns
+    ):
         with_ab_ratio = with_level_indexes.with_columns(
             (pl.col("transition_rate_B") / pl.col("transition_rate_C")).alias(
                 "A_B_to_A_C"

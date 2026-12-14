@@ -2,10 +2,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import matplotlib
-from matplotlib.colors import to_hex
 import numpy as np
 import polars as pl
 import pytest
+from matplotlib.colors import to_hex
+
 from relatom_kit.utils.data_modules import MixCoefficientBlock, MixCoefficientData
 
 matplotlib.use("Agg")

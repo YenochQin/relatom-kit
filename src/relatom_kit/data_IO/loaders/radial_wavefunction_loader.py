@@ -12,14 +12,16 @@ from .binary_file_loader import BinaryFileLoader
 
 _STREAM_HEADER = Struct("<8sii")
 _STREAM_SIGNATURES = (b"RAD--WFN", b"GRWFRAD1")
-_ORBITAL_DTYPE = np.dtype([
-    ("n", "<i4"),
-    ("kappa", "<i4"),
-    ("point_count", "<i4"),
-    ("reserved", "<i4"),
-    ("energy", "<f8"),
-    ("origin_parameter", "<f8"),
-])
+_ORBITAL_DTYPE = np.dtype(
+    [
+        ("n", "<i4"),
+        ("kappa", "<i4"),
+        ("point_count", "<i4"),
+        ("reserved", "<i4"),
+        ("energy", "<f8"),
+        ("origin_parameter", "<f8"),
+    ]
+)
 
 
 @dataclass(frozen=True)
@@ -140,9 +142,7 @@ class RWFNFileLoader(BinaryFileLoader):
                 rg = self.read_fortran_record(binary_file, np.float64, point_count)
                 key = (orbital_n, orbital_kappa)
                 if key in orbitals:
-                    raise ValueError(
-                        f"Duplicate orbital in radial wavefunction: {key}"
-                    )
+                    raise ValueError(f"Duplicate orbital in radial wavefunction: {key}")
                 orbitals[key] = RWFNOrbitalData(
                     n=orbital_n,
                     kappa=orbital_kappa,
@@ -165,9 +165,18 @@ class RWFNFileLoader(BinaryFileLoader):
             raise ValueError(f"Truncated radial wavefunction header: {self.file_path}")
         _, count, longest = _STREAM_HEADER.unpack(header)
         channels = 2 * count + 1
-        expected_size = _STREAM_HEADER.size + count * _ORBITAL_DTYPE.itemsize + 8 * channels * longest
-        if min(count, longest) < 1 or fstat(binary_file.fileno()).st_size != expected_size:
-            raise ValueError(f"Invalid radial wavefunction dimensions: {self.file_path}")
+        expected_size = (
+            _STREAM_HEADER.size
+            + count * _ORBITAL_DTYPE.itemsize
+            + 8 * channels * longest
+        )
+        if (
+            min(count, longest) < 1
+            or fstat(binary_file.fileno()).st_size != expected_size
+        ):
+            raise ValueError(
+                f"Invalid radial wavefunction dimensions: {self.file_path}"
+            )
 
         table = np.fromfile(binary_file, dtype=_ORBITAL_DTYPE, count=count)
         radial = np.fromfile(binary_file, dtype="<f8", count=channels * longest)
@@ -178,10 +187,17 @@ class RWFNFileLoader(BinaryFileLoader):
         for index, orbital in enumerate(table):
             n, kappa = int(orbital["n"]), int(orbital["kappa"])
             points = int(orbital["point_count"])
-            if not (n > 0 and kappa != 0 and 0 < points <= longest and orbital["reserved"] == 0):
+            if not (
+                n > 0
+                and kappa != 0
+                and 0 < points <= longest
+                and orbital["reserved"] == 0
+            ):
                 raise ValueError(f"Invalid radial wavefunction orbital: {(n, kappa)}")
             if (n, kappa) in orbitals:
-                raise ValueError(f"Duplicate orbital in radial wavefunction: {(n, kappa)}")
+                raise ValueError(
+                    f"Duplicate orbital in radial wavefunction: {(n, kappa)}"
+                )
             orbitals[n, kappa] = RWFNOrbitalData(
                 n=n,
                 kappa=kappa,
@@ -217,9 +233,7 @@ class RWFNFileLoader(BinaryFileLoader):
         qg_aligned_list = align_2d_list_columns(two_dimensional_list=qg_list)
 
         # 收集所有列到字典中，避免 DataFrame 碎片化
-        columns_data: dict[str, NDArray[np.float64]] = {
-            "r(a.u)": max_grid_orbital.r
-        }
+        columns_data: dict[str, NDArray[np.float64]] = {"r(a.u)": max_grid_orbital.r}
 
         for index, orbital in enumerate(orbitals):
             str_nl = int_nl_2_str_nl(n=orbital.n, kappa=orbital.kappa)

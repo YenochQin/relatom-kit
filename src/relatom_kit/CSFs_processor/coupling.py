@@ -21,10 +21,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import cast
 
 import numpy as np
-from numpy.typing import NDArray
 import polars as pl
+from numpy.typing import NDArray
 
 from ..utils.data_modules import MixCoefficientData
 from .selection import select_csf_indices_by_cumulative_weight
@@ -316,7 +317,7 @@ def summarize_coupling_ci_squared(
             frames.append(
                 groups.with_columns(
                     pl.lit(asf_index, dtype=pl.Int64).alias("asf_index"),
-                    pl.Series("sum_ci", channel_sums),
+                    pl.Series("sum_ci", cast(NDArray[np.float64], channel_sums)),
                 )
             )
     schema: dict[str, type[pl.DataType] | pl.DataType] = {
