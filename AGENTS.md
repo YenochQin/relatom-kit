@@ -1,39 +1,50 @@
-# RelAtom Kit Guidelines
+# RelAtom Kit
 
-## Shell commands
+In the RelAtom workspace, also follow the [parent instructions](../AGENTS.md) for
+environment setup, build locations, calculation authorization and two-layer Git operations.
+Use fish for all user-facing commands and label shell blocks `fish`.
 
-All shell commands shown to the user, including replies, documentation, and copyable examples, must use fish shell syntax. Label shell code blocks as `fish`; do not output Bash commands or Bash-specific syntax. Use fish-compatible variable assignments, environment variables, control flow, and virtual-environment activation.
+## Scope and ownership
 
-## Ownership and interfaces
+Keep `src/relatom_kit/` focused on stable GRASP data and deterministic processing.
+Import from explicit subpackages. The package root exposes metadata.
 
-`relatom-kit` distributes the `relatom_kit` Python package from `src/relatom_kit/`. Tests are under `tests/` and documentation under `docs/`.
-
-- Use `data_IO/` for loaders and stable CSF persistence, `CSFs_processor/` for deterministic CSF algorithms, and `grasp_data_extractor/` for ASF, transition, and orbital post-processing.
-- Shared models and environment detection belong in `utils/`; plotting belongs in `plot/`.
-- The package root exposes metadata. Import functionality from explicit subpackages.
-- ML models, ML configuration, training, and workflow state belong in sibling `relatom-workflows`. Do not introduce PyTorch or scikit-learn dependencies here.
-- Accept source-agnostic reference energies; NIST export parsing belongs in `nist_data`.
+- `data_IO/` owns loaders and CSF persistence, `CSFs_processor/` owns CSF algorithms,
+  and `grasp_data_extractor/` handles ASF, transition and orbital post-processing.
+- Reuse models in `utils/data_modules.py`, environment detection in
+  `utils/environment_config.py` and plotting in `plot/`.
+- Keep ML, training and workflow state in Workflows. Avoid PyTorch and scikit-learn
+  dependencies. Accept source-agnostic reference energies and leave NIST parsing to
+  `nist_data`.
 
 ## Environment and checks
 
-Use only `../relatom-workflows/.venv` with Python 3.15. Setup and dependency synchronization happen in Tools with the selected `cpu` or `gpu` extra; do not run `uv venv`, `uv sync`, or `uv run` here. Tools normally resolves the released library from PyPI; install this checkout explicitly into that environment when testing source changes.
+Use only the Python 3.15 environment in `../relatom-workflows/.venv`. Sync there
+with the selected CPU/GPU extra and `--group dev`. For source changes,
+[install this checkout](../README.md#development-workflow) into that environment.
+Do not create an environment or run `uv sync` or `uv run` here.
 
-From this repository, activate the shared environment before invoking tools:
+Run affected tests here. This example covers the energy loader.
 
 ```fish
 source ../relatom-workflows/.venv/bin/activate.fish
+python -m pytest tests/test_energy_file_loader.py
+ruff check src/ tests/
+basedpyright src/
 ```
 
-Choose validation for the change:
+Use Python 3.15-compatible public type hints, `pathlib.Path` and the settings in
+`pyproject.toml`. Run `python -m pytest tests/` for shared interfaces. Cover edge
+cases with small realistic inputs under `tests/`, independent of private data.
 
-- `python -m pytest tests/test_<area>.py`: affected behavior; use `tests/` for a broader regression run when shared interfaces change.
-- `ruff check <changed-paths>` and `basedpyright src/`: lint and typing checks for Python changes.
-- `python -m build` or `python build_package.py --clean`: package-artifact validation when packaging changes.
+For packaging changes, validate distributions in a fresh directory. Preserve
+existing archives.
 
-Use realistic GRASP inputs and edge cases for loader, parser, and CSF regressions. Keep test inputs small and local to `tests/`; do not depend on private calculation directories. Fix failures introduced by the requested change and report any remaining limitations.
+```fish
+mkdir -p ../temp/tests
+set -l build_dir (mktemp -d "$PWD/../temp/tests/kit.XXXXXXXX")
+env TMPDIR="$build_dir" python build_package.py --outdir "$build_dir/dist"
+```
 
-## Conventions
-
-Use Python 3.15-compatible code, explicit public type hints, `pathlib.Path`, and the Ruff/type settings in `pyproject.toml`. Reuse the actual models in `utils/data_modules.py` and environment behavior in `utils/environment_config.py` when relevant. Consult source for available helpers rather than adding aliases for obsolete APIs.
-
-Keep generated artifacts, environments, private datasets, secrets, and cluster paths out of commits. Follow the workspace's separate submodule/parent commit workflow when a commit is requested.
+Fix introduced failures and report unresolved checks. Keep generated artifacts,
+environments, private datasets, credentials and cluster paths out of commits.
