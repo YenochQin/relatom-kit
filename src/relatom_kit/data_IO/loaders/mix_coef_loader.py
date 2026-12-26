@@ -134,7 +134,7 @@ class MixCoefLoader(BinaryFileLoader):
             binary_file.seek(0)
             if signature == stream_layout.INCOMPLETE_SIGNATURE:
                 raise ValueError(f"Incomplete mixing stream: {self.file_path}")
-            if signature in stream_layout.READABLE_SIGNATURES:
+            if signature == stream_layout.SIGNATURE:
                 data = self._load_stream(binary_file, basis_id)
                 if basis_blocks is not None and (
                     data.electron_count != electron_count
@@ -154,6 +154,8 @@ class MixCoefLoader(BinaryFileLoader):
                 if show_levels:
                     print_mix_coef_levels_rich(data)
                 return data
+            if signature[4:] != b"G92M":
+                raise ValueError(f"Unknown mixing signature: {signature!r}")
             # 读取文件头标识（G92MIX 前后的记录标记）
             # 使用 S1 读取每个字节，然后拼接
             header: NDArray[bytes_] = self.read_fortran_record(binary_file, "S1", 6)

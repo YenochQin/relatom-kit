@@ -215,13 +215,8 @@ def test_indexed_mixing_stream_roundtrip(tmp_path: Path) -> None:
     assert isinstance(parsed.mix_coefficients, np.memmap)
     previous = tmp_path / "previous.cimix"
     previous.write_bytes(b"GRMIX001" + raw[8:])
-    (previous_block,) = (
-        MixCoefLoader(previous).load(show_levels=False, basis_id=basis_id).blocks
-    )
-    np.testing.assert_array_equal(previous_block.level_energies, parsed.level_energies)
-    np.testing.assert_array_equal(
-        previous_block.mix_coefficients, parsed.mix_coefficients
-    )
+    with pytest.raises(ValueError, match="Unknown mixing signature"):
+        MixCoefLoader(previous).load(show_levels=False, basis_id=basis_id)
     with pytest.raises(ValueError, match="descriptor SHA-256"):
         MixCoefLoader(path).load(show_levels=False, basis_id="c" * 64)
     truncated = tmp_path / "truncated.cimix"

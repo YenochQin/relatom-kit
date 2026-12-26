@@ -47,10 +47,14 @@ def test_dataframe_load_reuses_structured_orbitals(tmp_path: Path) -> None:
     assert frame.height == 3
 
 
-@pytest.mark.parametrize("signature", [b"RAD--WFN", b"GRWFRAD1"])
-def test_load_stream_preserves_orbital_rows_and_grid_prefixes(
-    tmp_path: Path, signature: bytes
-) -> None:
+def test_retired_radial_signature(tmp_path: Path) -> None:
+    path = tmp_path / "previous.wfn"
+    path.write_bytes(b"GRWFRAD1")
+    with pytest.raises(ValueError, match="Unknown radial wavefunction signature"):
+        RWFNFileLoader(path).load_orbitals()
+
+
+def test_load_stream_preserves_orbital_rows_and_grid_prefixes(tmp_path: Path) -> None:
     path = tmp_path / "stream.wfn"
     table = struct.pack("<4i2d", 2, -1, 2, 0, 0.5, 2.0)
     table += struct.pack("<4i2d", 2, 1, 3, 0, 0.25, 3.0)
@@ -64,7 +68,7 @@ def test_load_stream_preserves_orbital_rows_and_grid_prefixes(
         ],
         dtype="<f8",
     )
-    path.write_bytes(struct.pack("<8sii", signature, 2, 3) + table + radial.tobytes())
+    path.write_bytes(struct.pack("<8sii", b"RAD--WFN", 2, 3) + table + radial.tobytes())
     orbitals = RWFNFileLoader(path).load_orbitals()
 
     assert set(orbitals) == {(2, -1), (2, 1)}

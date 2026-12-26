@@ -86,6 +86,7 @@ def test_mix_coef_loader_builds_blocks(
         dtype: str,
         count: int,
     ) -> np.ndarray:
+        file.read(8)
         return next(records)
 
     def fake_read_mixed_scalars(
@@ -104,8 +105,8 @@ def test_mix_coef_loader_builds_blocks(
     )
 
     mix_path = tmp_path / "example.m"
-    # Mock record readers consume the logical payload; leave no trailing bytes.
-    mix_path.write_bytes(b"")
+    # The loader selects the GRASP reader before the mocked record reads.
+    mix_path.write_bytes((6).to_bytes(4, "little") + b"G92M")
 
     result = MixCoefLoader(mix_path).load()
 

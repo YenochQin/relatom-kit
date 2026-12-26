@@ -5,6 +5,12 @@ The prepared version is **3.8.5**. Its single source is
 The local build commands below do not upload files or create Git tags.
 The separate manual publishing workflow is described near the end of this guide.
 
+## Unreleased
+
+- Read Suite mixing and radial streams only under their current signatures
+  `CSF--MIX` and `RAD--WFN`. Regenerate streams tagged `GRMIX001` or `GRWFRAD1`
+  from the original inputs.
+
 ## Changes in 3.8.5
 
 - Trim surrounding whitespace from a pasted Actions run ID before checking
@@ -45,7 +51,7 @@ The separate manual publishing workflow is described near the end of this guide.
 - Read Suite `RAD--WFN` radial wavefunctions and legacy GRASP `G92RWF`
   records with the same loader. Each orbital retains its native grid length.
 - Read indexed Suite `CSF--MIX` mixing coefficients and write individual
-  Suite mixing blocks. Earlier `GRWFRAD1` and `GRMIX001` streams remain readable.
+  Suite mixing blocks. This release also accepted `GRWFRAD1` and `GRMIX001` streams.
 
 ## Changes in 3.6.1
 

@@ -11,7 +11,7 @@ from numpy.typing import NDArray
 from .binary_file_loader import BinaryFileLoader
 
 _STREAM_HEADER = Struct("<8sii")
-_STREAM_SIGNATURES = (b"RAD--WFN", b"GRWFRAD1")
+_STREAM_SIGNATURE = b"RAD--WFN"
 _ORBITAL_DTYPE = np.dtype(
     [
         ("n", "<i4"),
@@ -107,10 +107,14 @@ class RWFNFileLoader(BinaryFileLoader):
 
         orbitals: dict[tuple[int, int], RWFNOrbitalData] = {}
         with open(file=self.file_path, mode="rb") as binary_file:
-            signature = binary_file.read(len(_STREAM_SIGNATURES[0]))
+            signature = binary_file.read(len(_STREAM_SIGNATURE))
             binary_file.seek(0)
-            if signature in _STREAM_SIGNATURES:
+            if signature == _STREAM_SIGNATURE:
                 return self._load_stream_orbitals(binary_file)
+            if signature[4:] != b"G92R":
+                raise ValueError(
+                    f"Unknown radial wavefunction signature: {signature!r}"
+                )
             header = b"".join(self.read_fortran_record(binary_file, "S1", 6))
             if header != b"G92RWF":
                 raise ValueError(f"Unknown radial wavefunction signature: {header!r}")
