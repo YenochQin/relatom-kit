@@ -13,12 +13,13 @@ RelAtom Kit 是读取和分析 RelAtom 与 GRASP 计算结果的 Python 库。
 - `relatom_kit.utils`：通用 GRASP 数据模型、环境检测和量子数工具。
 - `relatom_kit.plot`：绘图和出版级样式工具。
 
-3.8.5 在重试 PyPI 发布时会去掉所填运行 ID 的首尾空白。
-详见[版本说明](docs/releasing.md#changes-in-385)和 [CSF 处理接口文档](docs/csf-selection-primitives.md)。
+3.9.0 停止读取文件头为 `GRMIX001` 和 `GRWFRAD1` 的早期 Suite 文件。
+当前 Suite 格式（`CSF--MIX`、`RAD--WFN`）和原版 GRASP 格式（`G92MIX`、`G92RWF`）仍可读取。
+详见[版本说明](docs/releasing.md#changes-in-390)和 [CSF 处理接口文档](docs/csf-selection-primitives.md)。
 
 ## 安装
 
-3.8.5 发布前可使用本版源码安装。
+3.9.0 发布前可使用本版源码安装。
 
 使用 Python 3.15 或更新版本，从 [PyPI 安装 relatom-kit](https://pypi.org/project/relatom-kit/)。
 分发包名为 `relatom-kit`，Python 导入名为 `relatom_kit` 和 `relatom_kit.plot`。
@@ -37,7 +38,7 @@ uv run python -c "import relatom_kit; print(relatom_kit.__version__)"
 已有 uv 项目使用 Python 3.15 或更新版本时，直接在其目录运行 `uv add 'relatom-kit>=3.8.2'`。
 该命令会将依赖写入 `pyproject.toml`，更新 `uv.lock`，并安装到项目的 `.venv` 中。
 运行自己的分析脚本时使用 `uv run python analysis.py`，无需手动激活环境。
-3.8.5 在包索引可用后，可用 `uv add "relatom-kit==3.8.5"` 固定版本。
+3.9.0 在包索引可用后，可用 `uv add "relatom-kit==3.9.0"` 固定版本。
 
 也可以手动将依赖加入已有的 `pyproject.toml`：
 
@@ -47,7 +48,7 @@ name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
-    "relatom-kit==3.8.5",
+    "relatom-kit==3.9.0",
 ]
 ```
 

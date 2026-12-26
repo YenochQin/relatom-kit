@@ -1,14 +1,14 @@
 # Installation
 
-This development checkout requires Python 3.15 or newer. Version 3.8.5
+This development checkout requires Python 3.15 or newer. Version 3.9.0
 provides the `relatom_kit` package and its `relatom_kit.plot` subpackage.
 To migrate an existing project, use the `relatom-kit` distribution, change
 `graspkit` imports to `relatom_kit`, and change `graspkit_plot` imports to
 `relatom_kit.plot`.
 
-Version 3.8.0 adds support for Suite transition reports and LSJ composition
-reports.
-Use this source checkout until 3.8.5 is available on the package index.
+Before upgrading, regenerate any Suite files tagged `GRMIX001` or `GRWFRAD1`
+from their original inputs. See the [3.9.0 compatibility notes](docs/releasing.md#changes-in-390).
+Use this source checkout until 3.9.0 is available on the package index.
 
 ## Install from PyPI
 
@@ -16,15 +16,15 @@ Use this source checkout until 3.8.5 is available on the package index.
 python -m pip install 'relatom-kit>=3.8.2'
 ```
 
-To pin 3.8.5 after it is available on PyPI:
+To pin 3.9.0 after it is available on PyPI:
 
 ```fish
-python -m pip install "relatom-kit==3.8.5"
+python -m pip install "relatom-kit==3.9.0"
 ```
 
 ## Declare a project dependency
 
-Once 3.8.5 is available on PyPI, add `"relatom-kit==3.8.5"` to the existing `[project].dependencies` list in
+Once 3.9.0 is available on PyPI, add `"relatom-kit==3.9.0"` to the existing `[project].dependencies` list in
 your own `pyproject.toml`. A minimal example:
 
 ```toml
@@ -32,7 +32,7 @@ your own `pyproject.toml`. A minimal example:
 name = "atomic-analysis"
 version = "0.1.0"
 requires-python = ">=3.15"
-dependencies = ["relatom-kit==3.8.5"]
+dependencies = ["relatom-kit==3.9.0"]
 ```
 
 For a uv-managed project, run `uv sync` after editing `pyproject.toml`, then
@@ -51,7 +51,7 @@ requires the corresponding GRASP data files.
 To install a downloaded wheel, use its exact filename:
 
 ```fish
-python -m pip install /path/to/relatom_kit-3.8.5-py3-none-any.whl
+python -m pip install /path/to/relatom_kit-3.9.0-py3-none-any.whl
 ```
 
 A standalone source checkout also supports `python -m pip install .`.
